@@ -1,0 +1,82 @@
+{
+  "terrain_helps": true,
+  "test_rmse_M0_c": 1.863,
+  "test_rmse_M1_c": 1.839,
+  "rmse_diff_c": -0.024,
+  "rmse_diff_95ci": [
+    -0.0312,
+    -0.0161
+  ],
+  "terrain_effect_c_per_unit_susceptibility_clear_calm": -3.07,
+  "terrain_effect_c_per_0.1_susceptibility_clear_calm": -0.31,
+  "elevation_effect_c_per_km_clear_calm": -3.54,
+  "pixel_corr_resid_vs_susceptibility": -0.2,
+  "usable_nights": {
+    "2024-25": 67,
+    "2025-26": 57
+  },
+  "pixel_nights": {
+    "2024-25": 58844,
+    "2025-26": 45471
+  },
+  "pixels": 1018,
+  "where_it_fails": {
+    "clear-calm nights (f >= 0.8)": {
+      "n": 34021,
+      "rmse_M0": 1.866,
+      "rmse_M1": 1.84
+    },
+    "other nights (f < 0.8)": {
+      "n": 11450,
+      "rmse_M0": 1.851,
+      "rmse_M1": 1.836
+    },
+    "pixels < 1.5 km": {
+      "n": 16246,
+      "rmse_M0": 2.231,
+      "rmse_M1": 2.177
+    },
+    "pixels 1.5-2.0 km": {
+      "n": 22178,
+      "rmse_M0": 1.631,
+      "rmse_M1": 1.627
+    },
+    "pixels >= 2.0 km": {
+      "n": 7047,
+      "rmse_M0": 1.594,
+      "rmse_M1": 1.602
+    }
+  },
+  "models": {
+    "M0": {
+      "coef": [
+        5.433,
+        -3.111,
+        -0.071
+      ],
+      "names": [
+        "a",
+        "b_elev_km",
+        "c_elev_x_f"
+      ],
+      "test_rmse_c": 1.863
+    },
+    "M1": {
+      "coef": [
+        6.546,
+        -3.613,
+        0.07,
+        -1.54,
+        -1.534
+      ],
+      "names": [
+        "a",
+        "b_elev_km",
+        "c_elev_x_f",
+        "d_terrain",
+        "e_terrain_x_f"
+      ],
+      "test_rmse_c": 1.839
+    }
+  }
+}

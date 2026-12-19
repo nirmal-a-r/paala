@@ -36,3 +36,17 @@ LST is a surface-freezing indicator, not crop damage. 1 km pixels → valley-zon
 Cloudy nights are missing, not frost-free. If terrain does not help, we say so.
 
 Hard stop: Dec 20, 12:00 PM IST.
+
+## Result (2026-12-19) — `satellite.ipynb`, `satellite_results.json`, `satellite_map.png`
+- **Terrain helps, by the pre-registered rule, but only a little.** Test-winter RMSE of the night anomaly:
+  elevation-only 1.863 °C → with terrain 1.839 °C (−0.024 °C, 95% bootstrap over nights −0.031 to −0.016).
+- Size of the effect: on a clear, calm night, at the same elevation, a pixel's night LST is about **0.31 °C colder per 0.1
+  of terrain susceptibility** (−3.07 °C per unit). Elevation: −3.54 °C per km on such nights (weaker than the standard
+  6.5 °C/km lapse rate, as expected with night inversions).
+- Most of the pixel-to-pixel spread is a regional south-west → north-east pattern that neither model explains
+  (pixel correlation of the leftover with terrain susceptibility r = −0.20). Terrain helps most below 1.5 km
+  (RMSE 2.231 → 2.177 °C) and not at all above 2.0 km (1.594 → 1.602 °C).
+- 67 (fit) and 57 (test) usable nights, 1,018 pixels, 16 lake pixels masked, 32,393 snow-masked pixel-nights
+  (the snow mask hits high/ridge pixels more often, a possible bias).
+- For the engine: the satellite effect (~3 °C per unit susceptibility at 1 km) is larger than the engine's assumed
+  `TERRAIN_EXTRA_MAX_C = 2.0`, so the engine's terrain term is, if anything, conservative. The constant was **not** changed.
