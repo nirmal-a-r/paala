@@ -1,7 +1,8 @@
 """Backtest + calibration. Reads backtest/cache (made by backtest/fetch.py), follows the
 pre-registered rules in backtest/README.md, writes backtest/results/ and engine/calibration.json.
 
-  python -m backtest.run
+  python -m backtest.run --truth modis       # Addendum 1 truth (MODIS surface freezing)
+  python -m backtest.run --truth era5_land   # the original pre-registered truth
 """
 from __future__ import annotations
 
@@ -21,14 +22,32 @@ from engine.forecast import night_window
 from .fetch import CACHE, HERE, WINTERS, nights
 
 FIT, TEST = "2024-25", "2025-26"
-RULES = {"primary": 0.0, "strict": -1.0, "loose": 1.0}  # truth: ERA5-Land 2 m min <= value
+# truth value <= threshold  ->  frost night
+TRUTHS = {
+    "era5_land": {"rules": {"primary": 0.0, "strict": -1.0, "loose": 1.0},
+                  "label": "ERA5-Land 2 m night minimum <= 0.0 C (pre-registered; proxy validation)"},
+    "modis": {"rules": {"primary": 0.0, "strict": -3.0, "loose": 2.0},
+              "label": "Aqua MODIS MYD11A1 night LST at the field's 1 km pixel <= 0.0 C, clear nights only (Addendum 1; proxy validation)"},
+}
+RULES = TRUTHS["modis"]["rules"]
 FARMERS = {"electric": {"C": 200.0}, "diesel": {"C": 1500.0}}
 L, E = config.DEFAULT_LOSS_INR, config.DEFAULT_PROTECT_EFFECT
-OUT = os.path.join(HERE, "results")
+OUT_ROOT = os.path.join(HERE, "results")
 
 
 # ----------------------------------------------------------------- truth
-def truth_series(field_id: str, winter: str) -> dict:
+def truth_modis(field_id: str, winter: str) -> dict:
+    with open(os.path.join(CACHE, "modis", f"{winter}.json")) as f:
+        d = json.load(f)
+    res = {}
+    for night in nights(winter):
+        rec = d.get(night, {}).get(field_id)
+        ok = bool(rec and rec["usable"])
+        res[night] = {"tmin": rec["lst_c"] if ok else None, "src": "MYD11A1" if ok else "missing"}
+    return res
+
+
+def truth_era5(field_id: str, winter: str) -> dict:
     with open(os.path.join(CACHE, "truth", f"{field_id}_{winter}.json")) as f:
         d = json.load(f)
     h = d["hourly"]
@@ -70,6 +89,20 @@ def auc(score: np.ndarray, y: np.ndarray) -> float | None:
     return float(gt / (len(pos) * len(neg)))
 
 
+def auc_ci(score: np.ndarray, y: np.ndarray, n_boot: int = 2000, seed: int = 0) -> list | None:
+    """Percentile bootstrap over field-nights (fixed seed)."""
+    if y.sum() == 0 or y.sum() == len(y):
+        return None
+    rng = np.random.default_rng(seed)
+    vals = []
+    for _ in range(n_boot):
+        i = rng.integers(0, len(y), len(y))
+        a = auc(score[i], y[i])
+        if a is not None:
+            vals.append(a)
+    return [round(float(np.percentile(vals, 2.5)), 3), round(float(np.percentile(vals, 97.5)), 3)]
+
+
 def confusion(alert: np.ndarray, y: np.ndarray) -> dict:
     tp = int((alert & (y == 1)).sum()); fn = int((~alert & (y == 1)).sum())
     fp = int((alert & (y == 0)).sum()); tn = int((~alert & (y == 0)).sum())
@@ -92,7 +125,15 @@ def costs(alert: np.ndarray, y: np.ndarray, C: float) -> dict:
 
 
 # ----------------------------------------------------------------- main
-def main() -> int:
+def main(argv=None) -> int:
+    global RULES
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--truth", choices=list(TRUTHS), default="modis")
+    a = ap.parse_args(argv)
+    RULES = TRUTHS[a.truth]["rules"]
+    truth_fn = truth_modis if a.truth == "modis" else truth_era5
+    OUT = os.path.join(OUT_ROOT, a.truth)
     with open(os.path.join(CACHE, "fields_used.json")) as f:
         fields = json.load(f)
     with open(os.path.join(HERE, "district_warnings.json")) as f:
@@ -102,14 +143,14 @@ def main() -> int:
     rows, dropped = [], []
     for winter in WINTERS:
         for fl in fields:
-            truth = truth_series(fl["field_id"], winter)
+            truth = truth_fn(fl["field_id"], winter)
             for night in nights(winter):
                 with open(os.path.join(CACHE, "forecast", fl["field_id"], f"{night}.json")) as f:
                     fc = json.load(f)
                 t = truth[night]
                 if "_error" in fc or not fc or t["tmin"] is None:
-                    dropped.append({"field_id": fl["field_id"], "night": night,
-                                    "why": fc.get("_error", "no truth") if isinstance(fc, dict) else "?"})
+                    dropped.append({"winter": winter, "field_id": fl["field_id"], "night": night,
+                                    "why": fc.get("_error", "no usable truth (e.g. cloud at overpass)") if isinstance(fc, dict) else "?"})
                     continue
                 full = tonight_risk(fl, night, forecasts=fc, surface_cooling=True, calibration=None)
                 base = tonight_risk(fl, night, forecasts=fc, surface_cooling=False, calibration=None)
@@ -131,11 +172,12 @@ def main() -> int:
     fit = [r for r in rows if r["winter"] == FIT]
     test = [r for r in rows if r["winter"] == TEST]
     results = {"generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-               "rules": "backtest/README.md (pre-registered)", "truth": "ERA5-Land 2 m min <= 0.0 C (proxy validation)",
+               "rules": "backtest/README.md (pre-registered)", "truth": TRUTHS[a.truth]["label"], "truth_rules_c": RULES,
                "assumptions": {"L_inr": L, "E": E, "farmers": FARMERS},
                "n_field_nights": {FIT: len(fit), TEST: len(test)}, "dropped": dropped,
                "truth_source_counts": {w: {s: sum(1 for r in rows if r["winter"] == w and r["truth_src"] == s)
-                                           for s in ("era5_land", "era5")} for w in WINTERS},
+                                           for s in sorted({r["truth_src"] for r in rows})} for w in WINTERS},
+               "dropped_counts": {w: sum(1 for d_ in dropped if d_["winter"] == w) for w in WINTERS},
                "base_rate": {}, "calibration": {}, "detection": {}, "decision": {}, "controls": {},
                "candidate_dates": [], "sensitivity": {}, "per_field": {}}
 
@@ -160,19 +202,29 @@ def main() -> int:
         }
 
     def prob(name, x):
+        if name.endswith("_uncalibrated"):  # the live engine's placeholder mapping (fixed before any data)
+            return 1 / (1 + np.exp(-(x - config.PLACEHOLDER_P_MID) / config.PLACEHOLDER_P_SCALE))
         c = cal[name]
         if c is None:
             return None
         return 1 / (1 + np.exp(-(c["intercept"] + c["slope"] * x)))
 
+    # methods 1-2, plus the same scores through the live placeholder mapping (reported because
+    # a degenerate fit leaves the calibrated variants with no probabilities at all)
+    METHODS = (("paala", "score"), ("forecast_only", "score_forecast_only"),
+               ("paala_uncalibrated", "score"), ("forecast_only_uncalibrated", "score_forecast_only"))
+    live = "paala" if cal["paala"] is not None else "paala_uncalibrated"
+    results["live_mapping_used_for_controls_and_headline"] = live
+
     # ---- test winter evaluation
     for label, sel in (("all", test), *[(fl["field_id"], [r for r in test if r["field_id"] == fl["field_id"]]) for fl in fields]):
         y = arr(sel, "frost_primary").astype(int)
         det, dec = {}, {}
-        for name, key in (("paala", "score"), ("forecast_only", "score_forecast_only")):
+        for name, key in METHODS:
             x = arr(sel, key)
             p = prob(name, x)
-            det[name] = {"auc": auc(x, y), "brier": round(float(((p - y) ** 2).mean()), 4) if p is not None else None}
+            det[name] = {"auc": auc(x, y), "auc_95ci_bootstrap": auc_ci(x, y),
+                         "brier": round(float(((p - y) ** 2).mean()), 4) if p is not None else None}
             for farmer, fp in FARMERS.items():
                 be = fp["C"] / (L * E)
                 alert = (p > be) if p is not None else np.zeros(len(y), bool)
@@ -193,7 +245,7 @@ def main() -> int:
                                            "frost_nights": int(y.sum()), "nights": len(y)}
 
     # ---- control nights (test winter), Paala electric farmer
-    p_test = prob("paala", arr(test, "score"))
+    p_test = prob(live, arr(test, "score"))
     alert_e = p_test > FARMERS["electric"]["C"] / (L * E) if p_test is not None else np.zeros(len(test), bool)
     alert_d = p_test > FARMERS["diesel"]["C"] / (L * E) if p_test is not None else np.zeros(len(test), bool)
     groups = {
@@ -214,7 +266,7 @@ def main() -> int:
     for n, kind, src in sorted(cands):
         for r in rows:
             if r["night"] == n:
-                pr = prob("paala", np.array([r["score"]]))
+                pr = prob(live, np.array([r["score"]]))
                 pv = float(pr[0]) if pr is not None else None
                 results["candidate_dates"].append({
                     "night": n, "field_id": r["field_id"], "kind": kind, "score": r["score"],
@@ -234,10 +286,11 @@ def main() -> int:
     v = results["per_field"].get("valley-01")
     if v:
         warned_test = sorted({n for n in warned if n in set(nights(TEST))})
-        c = v["detection"]["paala"]["electric"]
+        c = v["detection"][live]["electric"]
+        proxy = "MODIS satellite surface-freezing proxy (clear nights)" if a.truth == "modis" else "ERA5-Land proxy"
         results["headline"] = (f"In winter {TEST} the district bulletins we checked warned on {len(warned_test)} nights. "
-                               f"Paala would have alerted on {c['alerts']} nights for the valley field, catching "
-                               f"{c['caught']} of {v['frost_nights']} nights that froze in the ERA5-Land proxy.")
+                               f"Paala{' (uncalibrated)' if live.endswith('_uncalibrated') else ''} would have alerted on {c['alerts']} of {v['nights']} scored nights for the valley field, catching "
+                               f"{c['caught']} of {v['frost_nights']} nights that froze in the {proxy}.")
 
     # ---- write outputs
     os.makedirs(OUT, exist_ok=True)
@@ -246,7 +299,7 @@ def main() -> int:
     with open(os.path.join(OUT, "nights.csv"), "w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=list(rows[0]))
         wr.writeheader(); wr.writerows(rows)
-    if cal["paala"] is not None:
+    if cal["paala"] is not None and a.truth == "modis":
         with open(os.path.join(os.path.dirname(HERE), "engine", "calibration.json"), "w") as f:
             json.dump({**cal["paala"], "fit_winter": FIT, "n": len(fit), "n_frost": int(y_fit.sum()),
                        "truth": results["truth"], "model": config.PRIMARY_MODEL,

@@ -112,3 +112,33 @@ No engine constant was changed.
   scored, so the fit is conditioned on clear skies; (3) LST is a surface-freezing indicator, not crop damage; (4) the
   overpass is ~5 h before the dawn minimum, so it underestimates how cold the night got; (5) neither field has water
   within ~500 m (ESA WorldCover), so no lake mask is needed for these two pixels; snow cover is not masked.
+
+---
+
+## Results (2026-12-19) — full tables in `results/RESULTS.md`, data in `results/modis/results.json`
+
+1. **Pre-registered ERA5-Land rule:** 0 frost nights in both winters → no calibration (see above).
+2. **MODIS rule (Addendum 1):** 127 (fit) and 128 (test) clear field-nights were scored; about 30% of nights were cloudy at
+   overpass and dropped. The fit winter 2024-25 had **0** surface-freezing field-nights, so the pre-registered calibration
+   is **degenerate again** and the engine stays `"calibrated": false`. The test winter 2025-26 had **8** (valley 3, slope 5).
+3. **Ranking skill without calibration (test winter):** Paala's risk score ROC AUC **0.79** (bootstrap 95% CI 0.59–0.99)
+   vs forecast-only **0.50**. Forecast 2 m air never got cold enough to score, which is the plan's core point:
+   the air forecast alone does not see ground frost here.
+4. **As deployed** (placeholder score→probability mapping, fixed in `engine/config.py` before any backtest data):
+   electric-pump farmer 5 alerts, **4 of 8 caught, 1 false alarm**; diesel 4 alerts, 3 caught, 1 false alarm.
+   Simple air rule: 1 of 8. District warnings we checked: 15 field-nights protected, 3 caught, 12 false alarms.
+5. **Decision scenario** (L = ₹10,000, E = 0.5 assumed): electric — Paala ₹61,000 total vs every night ₹65,600,
+   district warnings ₹68,000, never ₹80,000. Diesel — Paala ₹71,000 vs never ₹80,000, district ₹87,500, every night ₹232,000.
+   A scenario, not savings: 8 events, one winter.
+6. **Controls:** 0 alerts on 12 cloudy nights and on 52 cold-but-not-freezing nights; no windy nights occurred in the sample.
+7. **Terrain is not tested by this pair.** The two fields fall in adjacent 1 km MODIS pixels whose mean elevations are almost
+   the same (1,742 m vs 1,733 m, from Terrain Tiles), so pixel temperatures cannot separate pooling from elevation.
+   (Clear-night LST valley minus slope: mean −0.08 °C over 125 nights.) A pixel-wide test is the satellite stretch notebook.
+
+**Honest limits:** 8 frost events in one test winter; the probability is a placeholder, so `p_damage` must not be
+described as a chance of frost; MODIS sees ~01:30, not the dawn minimum, and only clear nights; LST is a
+surface-freezing indicator, not crop damage; ERA5/IFS share a model family.
+
+**Headline (from results):** "In winter 2025-26 the district bulletins we checked warned on 8 nights. Across the two demo
+fields Paala (uncalibrated) would have alerted on 5 field-nights, catching 4 of the 8 that froze in NASA's MODIS
+surface-temperature proxy; the plain air-temperature forecast caught 1." Valley field alone: 1 alert, 1 of 3 caught.
