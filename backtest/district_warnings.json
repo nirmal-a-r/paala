@@ -1,0 +1,12 @@
+{
+  "_note": "Nights on which a GBPUAT Nainital agromet bulletin (or IMD) mentioned ground frost. Warnings are NOT observations. Only the bulletins listed here were checked, so the 'follow district warnings' baseline is incomplete. Dates are taken from Paala_Project_Plan.md section 7; add more bulletins here with their source link.",
+  "warnings": [
+    {"nights": ["2024-12-20", "2024-12-21"], "kind": "warning", "source": "https://gbpuat.ac.in/agromet/20.12.2024_AAB_Nainital_English.pdf"},
+    {"nights": ["2026-01-02", "2026-01-03", "2026-01-04"], "kind": "warning", "source": "https://gbpuat.ac.in/agromet/AAB-Nainital_Eng_02.01.2026.pdf"},
+    {"nights": ["2026-01-09", "2026-01-10", "2026-01-11"], "kind": "warning", "source": "https://gbpuat.ac.in/agromet/AAB-Nainital_Eng_09.01.2026.pdf"},
+    {"nights": ["2026-01-13", "2026-01-14"], "kind": "warning", "source": "https://gbpuat.ac.in/agromet/AAB-Nainital_Eng_13.01.2026.pdf"}
+  ],
+  "observed": [
+    {"nights": ["2026-01-05"], "kind": "observed ground frost in parts of Uttarakhand (not Nainital-specific)", "source": "https://mausam.imd.gov.in/Forecast/marquee_data/Press%20Release%2005-01-2026..pdf"}
+  ]
+}
