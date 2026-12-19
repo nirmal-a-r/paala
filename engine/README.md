@@ -16,6 +16,44 @@ Dependencies: Python 3.10+, numpy. Pillow is optional (a built-in PNG decoder is
 | `thresholds.py` | Crop damage temperature: reads `data/crop_thresholds.json` (Member B) when present, else potato −3 °C (Lindstrom et al. 1992, HortScience 27(3):244). |
 | `config.py` | **Every number**, each labelled SOURCE or ASSUMPTION. |
 | `fields.json` | The two illustrative demo fields. |
+| `aws.py` | Lambda entry point `handler(event, context)`, DynamoDB conversions `from_dynamo` / `to_dynamo`, `field_terrain(lat, lon)` for onboarding, `ist_today()`. |
+
+## For B and C: plugging the engine in
+
+**C, `run_nightly` Lambda (4 PM IST):**
+```python
+from engine import tonight_risk
+from engine.aws import from_dynamo, to_dynamo, ist_today
+
+for item in fields_table.scan()["Items"]:
+    result = tonight_risk(from_dynamo(item), ist_today())   # Decimal rows are fine; output is JSON-safe
+    predictions_table.put_item(Item=to_dynamo(result))      # boto3 refuses floats; to_dynamo makes them Decimal
+    if result["decision"] == "ALERT":
+        ...                                                 # B's send-voice function
+```
+Or point a Lambda at `engine.aws.handler` with `{"fields": [...rows...], "brief": true}`; one bad row is reported
+in `errors` and does not stop the others.
+- Zip `engine/` (and `data/` once B adds `crop_thresholds.json`); numpy comes from the **AWS SDK for pandas** layer.
+  Pillow is not needed: the built-in PNG decoder gives identical elevation tiles.
+- **Timeout 60 s, 512 MB.** The 3 s default is too short: one Open-Meteo call per field (~1–3 s), plus 3–6 s of
+  Terrain Tiles for a row with no stored terrain.
+- Pass the IST date (`ist_today()`); Lambda's clock is UTC.
+
+**C, dashboard:** read `backtest/results/dashboard.json` (`python -m backtest.export_dashboard`), not
+`results/modis/results.json`. The raw file also holds the empty calibrated variants (`detection.paala` shows 0 caught);
+the dashboard file keeps only the rows to show, with labels, the satellite check, the latest live prediction and the
+replayed demo nights. Cost slider: `ALERT when p_damage > C / (L × E)`, with L and E from `assumptions`.
+
+**B, onboarding:** after the location pin, store `field_terrain(lat, lon)` on the Fields row. It adds
+`terrain_susceptibility` (in the contract) and `elevation_m` (extra attribute), so the nightly run skips Terrain Tiles.
+
+**B, alert wording:** speak from `reasons` and `decision`. `hours_below_threshold` can be 0 on an ALERT night (the score
+also counts hours within 2 °C of the damage temperature), so don't say "N hours below freezing". `p_damage` is not
+calibrated: never say it as "a 28% chance".
+
+**Real ALERT for demos:** tonight's live run is QUIET, so use the replays in `predictions/replay/` (`python -m backtest.replay`):
+what the engine would have said at 4 PM on 7 Jan 2026 from that morning's archived ECMWF run. Valley field: ALERT for the
+electric pump, QUIET for diesel. Label it on screen as a replay of 7 Jan 2026, not a live alert.
 
 ## Output additions (extra keys only — the agreed contract is unchanged)
 - `calibrated`: `false` until `engine/calibration.json` (logistic fit on 2024–25) is present.

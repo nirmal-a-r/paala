@@ -55,11 +55,16 @@ and the engine stays `"calibrated": false`. The test winter had 8 freezing field
 
 - **Ranking skill:** ROC AUC of the risk score 0.79 (bootstrap 95% CI 0.59–0.99) vs 0.50 for air temperature alone.
 - **Decision scenario** (assumed L and E, not savings): electric farmer ₹61,000 total cost with Paala vs ₹65,600 protecting
-  every night, ₹68,000 following the warnings, ₹80,000 never protecting. Diesel: ₹71,000 vs ₹80,000 / ₹87,500 / ₹232,000.
+  every night, ₹68,000 following the warnings, ₹80,000 never protecting. Diesel farmer: ₹71,000 with Paala vs ₹232,000
+  protecting every night, ₹87,500 following the warnings, ₹80,000 never protecting.
 - **Control nights:** no alerts on 12 cloudy nights or on 52 cold-but-not-freezing nights.
 - **Headline:** "In winter 2025-26 the district bulletins we checked warned on 8 nights. Across the two demo fields Paala
   would have alerted on 5 field-nights, catching 4 of the 8 that froze in NASA's satellite surface-temperature proxy;
-  the plain air-temperature forecast caught 1."
+  the simple air-temperature rule (forecast 2 m minimum ≤ 0 °C) caught 1."
+- **Demo night (replay, not live):** `python -m backtest.replay` re-runs the engine on the archived 05:30 IST ECMWF run
+  of a past night (`predictions/replay/`). On 7 Jan 2026 the valley field scores 51: ALERT for the electric-pump farmer
+  (break-even 4%), QUIET for the diesel farmer (break-even 30%), from the same forecast. MODIS saw −0.1 °C at that
+  field's pixel that night. The slope field scores 73 (ALERT for both); MODIS saw −0.5 °C.
 
 ## 4. Satellite check of the terrain step (`notebooks/satellite.ipynb`)
 
@@ -82,13 +87,16 @@ temperatures **beyond elevation**, fitting on 2024-25 and testing on 2025-26.
 - MODIS sees ~01:30, not the dawn minimum, and only clear nights; cloudy nights are missing, not frost-free.
   Satellite surface temperature is a surface-freezing indicator, not crop damage.
 - 1 km pixels work at valley-zone level, not single farms. ERA5 and the forecast share a model family.
+- In the test winter's proxy the slope field's pixel froze on 5 nights and the valley's on 3, so the backtest does not
+  show the valley field freezing more often; the valley-vs-slope contrast is shown as a model demonstration only.
 - The district-warning baseline uses only the bulletins we checked. L and E are assumptions; the cost table is a scenario.
 - Wording used throughout: risk score, model-disagreement range, estimated benefit, proxy validation.
 
 ## 6. Where AWS fits in the engine
 
 Terrain Tiles and ESA WorldCover are read from **AWS Open Data** (S3). The engine needs only numpy, so it runs in **Lambda**
-with the AWS SDK for pandas layer. NASA MODIS was read from Microsoft Planetary Computer's public mirror because no
+with the AWS SDK for pandas layer; `engine/aws.py` holds the Lambda entry point and the DynamoDB conversions (Decimal in,
+Decimal out) for the `Fields` and `Predictions` tables. NASA MODIS was read from Microsoft Planetary Computer's public mirror because no
 NASA Earthdata login was available (the plan expected Earthdata on AWS).
 
 ## 7. AI tools used (engine part)

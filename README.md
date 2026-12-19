@@ -12,7 +12,8 @@ what it costs. On most nights it says nothing. WeMakeDevs × AWS Winter Hacks 20
 engine/        risk engine: forecast (Open-Meteo ECMWF + GFS), terrain (Terrain Tiles), score, decision
 backtest/      pre-registered frost rules, backtest + calibration scripts, cached inputs, results tables
 notebooks/     satellite check of the terrain step (NASA MODIS night surface temperature)
-predictions/   saved engine outputs (real prediction for the night of 19 Dec 2026)
+predictions/   saved engine outputs (real prediction for the night of 19 Dec 2026; replay/ = past nights re-run
+               from archived forecasts, for demos)
 docs/          technical writeup section, 30 s technical video script
 tests/         offline engine tests
 bot/  data/  infra/  dashboard/   (other streams, added by their owners)
@@ -33,7 +34,8 @@ tonight_risk(field_row, "2026-12-19")   # one row of the Fields table -> one JSO
 ```
 
 Details, sources and every constant (each labelled SOURCE or ASSUMPTION): [`engine/README.md`](engine/README.md),
-[`engine/config.py`](engine/config.py).
+[`engine/config.py`](engine/config.py). Lambda and DynamoDB wiring for the bot and scheduler: `engine/aws.py` and the
+"For B and C" section of [`engine/README.md`](engine/README.md).
 
 ## Validation
 
@@ -43,6 +45,8 @@ Details, sources and every constant (each labelled SOURCE or ASSUMPTION): [`engi
 - Satellite check of the terrain step: [`notebooks/satellite.ipynb`](notebooks/satellite.ipynb),
   design in [`notebooks/README.md`](notebooks/README.md), map in `notebooks/satellite_map.png`.
 - Technical writeup section: [`docs/writeup_technical.md`](docs/writeup_technical.md).
+- Dashboard data: `python -m backtest.export_dashboard` writes `backtest/results/dashboard.json` (only the rows to show).
+- Demo nights: `python -m backtest.replay` re-runs the engine on archived forecasts of past nights into `predictions/replay/`.
 
 Everything here is **proxy validation** with a small sample (8 frost events in the test winter). The engine output
 says `"calibrated": false` because the fit winter had no freezing nights to calibrate on.
