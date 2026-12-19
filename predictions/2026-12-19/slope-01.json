@@ -1,0 +1,27 @@
+{
+  "field_id": "slope-01",
+  "date": "2026-12-19",
+  "crop": "potato",
+  "risk_score": 0,
+  "model_range": [
+    0,
+    0
+  ],
+  "p_damage": 0.002,
+  "break_even": 0.04,
+  "decision": "QUIET",
+  "reasons": [
+    "clear_sky",
+    "calm_wind",
+    "below_break_even"
+  ],
+  "inputs": {
+    "t2m_min_c": 4.9,
+    "surface_est_min_c": 1.9,
+    "hours_below_threshold": 0,
+    "wind_ms": 0.6,
+    "cloud_pct": 16,
+    "terrain_susceptibility": 0.1
+  },
+  "calibrated": false
+}

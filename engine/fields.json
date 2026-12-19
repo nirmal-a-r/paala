@@ -1,0 +1,28 @@
+[
+  {
+    "field_id": "valley-01",
+    "farmer_id": "demo-farmer-01",
+    "lat": 29.39870,
+    "lon": 79.63174,
+    "crop": "potato",
+    "sowing_date": null,
+    "pump_type": "electric",
+    "protect_cost_inr": 200,
+    "loss_inr": 10000,
+    "protect_effect": 0.5,
+    "_note": "ILLUSTRATIVE location, not a real farm. Valley-floor cropland pixel (ESA WorldCover 2021, ~60% cropland within ~100 m) in Nainital district's hill zone, ~1,650 m. L, E and C are the plan's labelled example assumptions."
+  },
+  {
+    "field_id": "slope-01",
+    "farmer_id": "demo-farmer-02",
+    "lat": 29.38913,
+    "lon": 79.62195,
+    "crop": "potato",
+    "sowing_date": null,
+    "pump_type": "electric",
+    "protect_cost_inr": 200,
+    "loss_inr": 10000,
+    "protect_effect": 0.5,
+    "_note": "ILLUSTRATIVE location, not a real farm. Slope cropland pixel (ESA WorldCover 2021) 1.4 km SW of valley-01 and ~190 m higher, ~1,840 m. L, E and C are the plan's labelled example assumptions."
+  }
+]
