@@ -1,0 +1,13 @@
+# engine (runs in Lambda with the "AWS SDK for pandas" layer, which provides numpy)
+numpy>=1.26
+
+# tests
+pytest>=8
+
+# backtest/modis.py and notebooks/ (offline analysis only)
+rasterio>=1.3
+scipy>=1.11
+matplotlib>=3.8
+nbformat>=5.9
+nbclient>=0.9
+ipykernel>=6.29
