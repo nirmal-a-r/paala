@@ -85,8 +85,8 @@ valley field, catching X of Y nights that froze in the ERA5-Land proxy."
 ## Result of the pre-registered ERA5-Land rule (2026-12-19)
 
 **Zero frost nights in both winters, at both fields** (`results/results.json` from that run, kept as
-`results/era5_land_rule_results.json`). ERA5-Land's night minimum at 2 m stayed between about +0.2 °C and +6.5 °C
-(slope-01 coldest night +0.2 °C, valley-01 +1.4 °C). The ≤ +1 °C sensitivity rule found 2 field-nights per winter.
+`results/era5_land_rule_results.json`). ERA5-Land's coldest 2 m night minimum was +0.2 °C at slope-01 and
++1.4 °C at valley-01; the median night minimum was 4.7–6.5 °C. The ≤ +1 °C sensitivity rule found 2 field-nights per winter.
 So the logistic fit was **degenerate** and, as pre-registered, the engine stays `"calibrated": false` on this truth.
 
 This is a real finding, not a bug: at 1,650–1,840 m the 2 m air on winter nights is often several degrees above freezing
