@@ -326,12 +326,13 @@ def plot_map(st: dict, resid: np.ndarray, path: str, note: str = ""):
             s.set_color("#d0d0d0")
         ax.set_xlabel("Longitude (°E)", color=ink2, fontsize=9); ax.set_ylabel("Latitude (°N)", color=ink2, fontsize=9)
     axes[0].set_title("Paala terrain susceptibility (Terrain Tiles, ~17 m)", color=ink, fontsize=12, loc="left")
-    axes[1].set_title("MODIS night surface temperature not explained by elevation\n(clear, calm nights, °C; grey = lakes)",
+    axes[1].set_title("MODIS night surface temperature not explained by elevation\n(clear, calm nights, both winters, °C; grey = lakes)",
                       color=ink, fontsize=12, loc="left")
     c0 = fig.colorbar(im0, ax=axes[0], shrink=0.8); c0.set_label("0 = drains cold air · 1 = cold-air pool", color=ink2, fontsize=9)
     c1 = fig.colorbar(im1, ax=axes[1], shrink=0.8); c1.set_label("colder ← 0 → warmer than elevation predicts", color=ink2, fontsize=9)
     if note:
-        fig.text(0.01, -0.03, note, fontsize=8.5, color=ink2, ha="left", va="top")
+        import textwrap
+        fig.text(0.01, -0.02, "\n".join(textwrap.wrap(note, 190)), fontsize=8.5, color=ink2, ha="left", va="top")
     fig.savefig(path, dpi=160, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     return path
