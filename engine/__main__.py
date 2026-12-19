@@ -13,7 +13,7 @@ from . import tonight_risk
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--date", default=(dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=30)).date().isoformat())
+    ap.add_argument("--date", default=dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date().isoformat())
     ap.add_argument("--fields", default=os.path.join(os.path.dirname(__file__), "fields.json"))
     ap.add_argument("--out", default=None, help="directory to save <field_id>.json")
     ap.add_argument("--brief", action="store_true", help="omit the 'detail' block")
