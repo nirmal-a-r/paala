@@ -1,0 +1,79 @@
+{
+  "field_id": "valley-01",
+  "date": "2026-01-07",
+  "crop": "potato",
+  "risk_score": 51,
+  "model_range": [
+    51,
+    51
+  ],
+  "p_damage": 0.281,
+  "break_even": 0.3,
+  "decision": "QUIET",
+  "reasons": [
+    "clear_sky",
+    "calm_wind",
+    "low_terrain",
+    "dry_air",
+    "below_break_even"
+  ],
+  "inputs": {
+    "t2m_min_c": 1.4,
+    "surface_est_min_c": -2.7,
+    "hours_below_threshold": 0,
+    "wind_ms": 0.7,
+    "cloud_pct": 0,
+    "terrain_susceptibility": 0.72
+  },
+  "calibrated": false,
+  "detail": {
+    "engine_version": "0.1.0",
+    "primary_model": "ecmwf_ifs",
+    "per_model": {
+      "ecmwf_ifs": {
+        "score": 50.6,
+        "degree_hours": 5.65,
+        "t2m_min_c": 1.4,
+        "surface_est_min_c": -2.7,
+        "hours_below_threshold": 0,
+        "cloud_pct": 0.0,
+        "wind_ms": 0.65,
+        "dewpoint_depression_c": 12.0,
+        "clear_calm_factor": 0.99,
+        "soil0_min_c": -5.5,
+        "n_hours": 14
+      }
+    },
+    "damage_temp_c": -3.0,
+    "damage_temp_source": "Lindstrom, Olson & Carter 1992, HortScience 27(3):244-246",
+    "surface_cooling": true,
+    "economics": {
+      "C": 1500.0,
+      "L": 10000.0,
+      "E": 0.5,
+      "break_even": 0.3,
+      "assumed": []
+    },
+    "elevation_m": 1650.9,
+    "terrain": null,
+    "grid": {
+      "ecmwf_ifs": {
+        "lat": 29.349735,
+        "lon": 79.61938,
+        "elevation": 1651.0
+      }
+    },
+    "night_window_ist": [
+      "2026-01-07 18:00",
+      "+1 day 08:00"
+    ]
+  },
+  "replay": {
+    "forecast_run": "ECMWF IFS HRES 00 UTC run of 2026-01-07 (05:30 IST), Open-Meteo Single Runs archive",
+    "gfs": "no archived GFS runs before 2026-04-02, so model_range is ECMWF only",
+    "modis_night_lst_c": -0.09,
+    "modis_surface_freezing": true,
+    "modis_note": "Aqua MODIS MYD11A1 ~01:30 view of the field's 1 km pixel; surface-freezing indicator, not crop damage; None = no clear view (cloud), not frost-free",
+    "district_warned": false
+  }
+}

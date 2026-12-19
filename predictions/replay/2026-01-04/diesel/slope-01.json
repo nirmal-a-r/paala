@@ -1,0 +1,75 @@
+{
+  "field_id": "slope-01",
+  "date": "2026-01-04",
+  "crop": "potato",
+  "risk_score": 55,
+  "model_range": [
+    55,
+    55
+  ],
+  "p_damage": 0.375,
+  "break_even": 0.3,
+  "decision": "ALERT",
+  "reasons": [
+    "calm_wind"
+  ],
+  "inputs": {
+    "t2m_min_c": -0.9,
+    "surface_est_min_c": -3.0,
+    "hours_below_threshold": 0,
+    "wind_ms": 0.4,
+    "cloud_pct": 55,
+    "terrain_susceptibility": 0.1
+  },
+  "calibrated": false,
+  "detail": {
+    "engine_version": "0.1.0",
+    "primary_model": "ecmwf_ifs",
+    "per_model": {
+      "ecmwf_ifs": {
+        "score": 54.9,
+        "degree_hours": 6.37,
+        "t2m_min_c": -0.9,
+        "surface_est_min_c": -3.0,
+        "hours_below_threshold": 0,
+        "cloud_pct": 55.0,
+        "wind_ms": 0.36,
+        "dewpoint_depression_c": 1.1,
+        "clear_calm_factor": 0.45,
+        "soil0_min_c": -3.3,
+        "n_hours": 14
+      }
+    },
+    "damage_temp_c": -3.0,
+    "damage_temp_source": "Lindstrom, Olson & Carter 1992, HortScience 27(3):244-246",
+    "surface_cooling": true,
+    "economics": {
+      "C": 1500.0,
+      "L": 10000.0,
+      "E": 0.5,
+      "break_even": 0.3,
+      "assumed": []
+    },
+    "elevation_m": 1835.6,
+    "terrain": null,
+    "grid": {
+      "ecmwf_ifs": {
+        "lat": 29.420034,
+        "lon": 79.60739,
+        "elevation": 1836.0
+      }
+    },
+    "night_window_ist": [
+      "2026-01-04 18:00",
+      "+1 day 08:00"
+    ]
+  },
+  "replay": {
+    "forecast_run": "ECMWF IFS HRES 00 UTC run of 2026-01-04 (05:30 IST), Open-Meteo Single Runs archive",
+    "gfs": "no archived GFS runs before 2026-04-02, so model_range is ECMWF only",
+    "modis_night_lst_c": -0.27,
+    "modis_surface_freezing": true,
+    "modis_note": "Aqua MODIS MYD11A1 ~01:30 view of the field's 1 km pixel; surface-freezing indicator, not crop damage; None = no clear view (cloud), not frost-free",
+    "district_warned": true
+  }
+}

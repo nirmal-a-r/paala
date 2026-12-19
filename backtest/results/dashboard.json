@@ -1,0 +1,945 @@
+{
+  "generated_utc": "2026-12-19T18:36:47+00:00",
+  "built_from": [
+    "backtest/results/modis/results.json",
+    "backtest/results/era5_land/results.json",
+    "notebooks/satellite_results.json",
+    "predictions/"
+  ],
+  "wording": "proxy validation; risk score; model-disagreement range; estimated benefit. Never '70% chance' or 'proven to save crops'. p_damage is NOT calibrated (calibrated: false).",
+  "assumptions": {
+    "L_inr": 10000.0,
+    "E": 0.5,
+    "C_inr": {
+      "electric": 200.0,
+      "diesel": 1500.0
+    },
+    "slider_rule": "ALERT when p_damage > C / (L × E); break_even = C / (L × E)",
+    "label": "L and E are assumptions; the cost table is a scenario, not savings"
+  },
+  "headline": "In winter 2025-26 the district bulletins we checked warned on 8 nights. Across the two demo fields Paala would have alerted on 5 field-nights (electric-pump farmer), catching 4 of the 8 that froze in NASA's MODIS satellite surface-temperature proxy (clear nights only); the simple air-temperature rule caught 1.",
+  "validation": {
+    "truth": "Aqua MODIS MYD11A1 night LST at the field's 1 km pixel <= 0.0 C, clear nights only (Addendum 1; proxy validation)",
+    "fit_winter": [
+      "2024-12-01",
+      "2025-02-28"
+    ],
+    "test_winter": [
+      "2025-12-01",
+      "2026-02-28"
+    ],
+    "scored_field_nights_test": 128,
+    "frost_field_nights_test": 8,
+    "frost_field_nights_fit": 0,
+    "calibration": "not possible: the fit winter had no frost nights under the rule, so p_damage stays a placeholder mapping fixed before any backtest data was downloaded",
+    "era5_land_rule": "ERA5-Land 2 m minimum ≤ 0 °C (the first pre-registered truth) found 0 and 0 frost nights in the two winters, so it could not test anything (reported, not hidden)",
+    "per_field_test": {
+      "valley-01": {
+        "nights": 64,
+        "frost_nights": 3,
+        "paala_electric": {
+          "caught": 1,
+          "missed": 2,
+          "false_alarms": 0,
+          "correct_quiet": 61,
+          "hit_rate": 0.333,
+          "false_alarm_ratio": 0.0,
+          "alerts": 1
+        }
+      },
+      "slope-01": {
+        "nights": 64,
+        "frost_nights": 5,
+        "paala_electric": {
+          "caught": 3,
+          "missed": 2,
+          "false_alarms": 1,
+          "correct_quiet": 58,
+          "hit_rate": 0.6,
+          "false_alarm_ratio": 0.25,
+          "alerts": 4
+        }
+      }
+    }
+  },
+  "detection_test": [
+    {
+      "method": "Paala (surface cooling + terrain)",
+      "key": "paala_uncalibrated",
+      "farmer": "electric",
+      "caught": 4,
+      "missed": 4,
+      "false_alarms": 1,
+      "correct_quiet": 119,
+      "hit_rate": 0.5,
+      "false_alarm_ratio": 0.2,
+      "alerts": 5,
+      "roc_auc": 0.79,
+      "roc_auc_95ci": [
+        0.59,
+        0.992
+      ]
+    },
+    {
+      "method": "Paala (surface cooling + terrain)",
+      "key": "paala_uncalibrated",
+      "farmer": "diesel",
+      "caught": 3,
+      "missed": 5,
+      "false_alarms": 1,
+      "correct_quiet": 119,
+      "hit_rate": 0.375,
+      "false_alarm_ratio": 0.25,
+      "alerts": 4,
+      "roc_auc": 0.79,
+      "roc_auc_95ci": [
+        0.59,
+        0.992
+      ]
+    },
+    {
+      "method": "Air-temperature forecast only, same scoring",
+      "key": "forecast_only_uncalibrated",
+      "farmer": "electric",
+      "caught": 0,
+      "missed": 8,
+      "false_alarms": 0,
+      "correct_quiet": 120,
+      "hit_rate": 0.0,
+      "false_alarm_ratio": null,
+      "alerts": 0,
+      "roc_auc": 0.5,
+      "roc_auc_95ci": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "method": "Air-temperature forecast only, same scoring",
+      "key": "forecast_only_uncalibrated",
+      "farmer": "diesel",
+      "caught": 0,
+      "missed": 8,
+      "false_alarms": 0,
+      "correct_quiet": 120,
+      "hit_rate": 0.0,
+      "false_alarm_ratio": null,
+      "alerts": 0,
+      "roc_auc": 0.5,
+      "roc_auc_95ci": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "method": "Simple air rule (forecast 2 m min ≤ 0 °C)",
+      "key": "air_rule_t2m_le_0",
+      "farmer": "any",
+      "caught": 1,
+      "missed": 7,
+      "false_alarms": 0,
+      "correct_quiet": 120,
+      "hit_rate": 0.125,
+      "false_alarm_ratio": 0.0,
+      "alerts": 1,
+      "roc_auc": null,
+      "roc_auc_95ci": null
+    },
+    {
+      "method": "District bulletin warnings (only the bulletins we checked)",
+      "key": "district_warnings_incomplete",
+      "farmer": "any",
+      "caught": 3,
+      "missed": 5,
+      "false_alarms": 12,
+      "correct_quiet": 108,
+      "hit_rate": 0.375,
+      "false_alarm_ratio": 0.8,
+      "alerts": 15,
+      "roc_auc": null,
+      "roc_auc_95ci": null
+    }
+  ],
+  "decision_test": [
+    {
+      "strategy": "Paala (surface cooling + terrain)",
+      "key": "paala_uncalibrated",
+      "farmer": "electric",
+      "nights_protected": 5,
+      "unnecessary_protection_inr": 200.0,
+      "protection_on_frost_nights_inr": 800.0,
+      "missed_night_losses_inr": 40000.0,
+      "losses_on_protected_frost_nights_inr": 20000.0,
+      "total_inr": 61000.0
+    },
+    {
+      "strategy": "Paala (surface cooling + terrain)",
+      "key": "paala_uncalibrated",
+      "farmer": "diesel",
+      "nights_protected": 4,
+      "unnecessary_protection_inr": 1500.0,
+      "protection_on_frost_nights_inr": 4500.0,
+      "missed_night_losses_inr": 50000.0,
+      "losses_on_protected_frost_nights_inr": 15000.0,
+      "total_inr": 71000.0
+    },
+    {
+      "strategy": "Air-temperature forecast only, same scoring",
+      "key": "forecast_only_uncalibrated",
+      "farmer": "electric",
+      "nights_protected": 0,
+      "unnecessary_protection_inr": 0.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 80000.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 80000.0
+    },
+    {
+      "strategy": "Air-temperature forecast only, same scoring",
+      "key": "forecast_only_uncalibrated",
+      "farmer": "diesel",
+      "nights_protected": 0,
+      "unnecessary_protection_inr": 0.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 80000.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 80000.0
+    },
+    {
+      "strategy": "Simple air rule (forecast 2 m min ≤ 0 °C)",
+      "key": "air_rule",
+      "farmer": "electric",
+      "nights_protected": 1,
+      "unnecessary_protection_inr": 0.0,
+      "protection_on_frost_nights_inr": 200.0,
+      "missed_night_losses_inr": 70000.0,
+      "losses_on_protected_frost_nights_inr": 5000.0,
+      "total_inr": 75200.0
+    },
+    {
+      "strategy": "Simple air rule (forecast 2 m min ≤ 0 °C)",
+      "key": "air_rule",
+      "farmer": "diesel",
+      "nights_protected": 1,
+      "unnecessary_protection_inr": 0.0,
+      "protection_on_frost_nights_inr": 1500.0,
+      "missed_night_losses_inr": 70000.0,
+      "losses_on_protected_frost_nights_inr": 5000.0,
+      "total_inr": 76500.0
+    },
+    {
+      "strategy": "District bulletin warnings (only the bulletins we checked)",
+      "key": "district_warnings",
+      "farmer": "electric",
+      "nights_protected": 15,
+      "unnecessary_protection_inr": 2400.0,
+      "protection_on_frost_nights_inr": 600.0,
+      "missed_night_losses_inr": 50000.0,
+      "losses_on_protected_frost_nights_inr": 15000.0,
+      "total_inr": 68000.0
+    },
+    {
+      "strategy": "District bulletin warnings (only the bulletins we checked)",
+      "key": "district_warnings",
+      "farmer": "diesel",
+      "nights_protected": 15,
+      "unnecessary_protection_inr": 18000.0,
+      "protection_on_frost_nights_inr": 4500.0,
+      "missed_night_losses_inr": 50000.0,
+      "losses_on_protected_frost_nights_inr": 15000.0,
+      "total_inr": 87500.0
+    },
+    {
+      "strategy": "Protect every night",
+      "key": "every_night",
+      "farmer": "electric",
+      "nights_protected": 128,
+      "unnecessary_protection_inr": 24000.0,
+      "protection_on_frost_nights_inr": 1600.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 40000.0,
+      "total_inr": 65600.0
+    },
+    {
+      "strategy": "Protect every night",
+      "key": "every_night",
+      "farmer": "diesel",
+      "nights_protected": 128,
+      "unnecessary_protection_inr": 180000.0,
+      "protection_on_frost_nights_inr": 12000.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 40000.0,
+      "total_inr": 232000.0
+    },
+    {
+      "strategy": "Never protect",
+      "key": "never",
+      "farmer": "electric",
+      "nights_protected": 0,
+      "unnecessary_protection_inr": 0.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 80000.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 80000.0
+    },
+    {
+      "strategy": "Never protect",
+      "key": "never",
+      "farmer": "diesel",
+      "nights_protected": 0,
+      "unnecessary_protection_inr": 0.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 80000.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 80000.0
+    }
+  ],
+  "control_nights_test": [
+    {
+      "group": "cloudy (night-mean cloud >= 60%)",
+      "nights": 12,
+      "frost_nights_in_group": 0,
+      "alerts_electric": 0,
+      "alerts_diesel": 0
+    },
+    {
+      "group": "windy (night-mean wind >= 3 m/s)",
+      "nights": 0,
+      "frost_nights_in_group": 0,
+      "alerts_electric": 0,
+      "alerts_diesel": 0
+    },
+    {
+      "group": "cold but no frost (truth min 0-3 C)",
+      "nights": 52,
+      "frost_nights_in_group": 0,
+      "alerts_electric": 0,
+      "alerts_diesel": 0
+    }
+  ],
+  "candidate_dates": [
+    {
+      "night": "2024-12-21",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": 0.002,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 4.8,
+      "surface_est_min_c": 0.6,
+      "truth_tmin_c": 2.6,
+      "truth_frost": false
+    },
+    {
+      "night": "2024-12-21",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": 0.002,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 3.8,
+      "surface_est_min_c": 1.9,
+      "truth_tmin_c": 3.1,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-02",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": 0.002,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 4.7,
+      "surface_est_min_c": 0.3,
+      "truth_tmin_c": 1.3,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-02",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": 0.002,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 3.4,
+      "surface_est_min_c": 0.3,
+      "truth_tmin_c": 1.2,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-03",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 1.2,
+      "p_damage": 0.003,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 2.2,
+      "surface_est_min_c": -1.1,
+      "truth_tmin_c": 0.6,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-03",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 2.6,
+      "p_damage": 0.003,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 1.8,
+      "surface_est_min_c": -1.2,
+      "truth_tmin_c": 0.6,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-04",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 54.9,
+      "p_damage": 0.375,
+      "alert_electric": true,
+      "alert_diesel": true,
+      "forecast_t2m_min_c": -0.9,
+      "surface_est_min_c": -3.0,
+      "truth_tmin_c": -0.3,
+      "truth_frost": true
+    },
+    {
+      "night": "2026-01-05",
+      "field_id": "valley-01",
+      "kind": "observed ground frost in parts of Uttarakhand (not Nainital-specific)",
+      "score": 8.1,
+      "p_damage": 0.006,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 1.4,
+      "surface_est_min_c": -1.7,
+      "truth_tmin_c": 0.6,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-05",
+      "field_id": "slope-01",
+      "kind": "observed ground frost in parts of Uttarakhand (not Nainital-specific)",
+      "score": 0.0,
+      "p_damage": 0.002,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 1.5,
+      "surface_est_min_c": -0.2,
+      "truth_tmin_c": 0.9,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-09",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": 0.002,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 3.7,
+      "surface_est_min_c": -0.7,
+      "truth_tmin_c": -1.3,
+      "truth_frost": true
+    },
+    {
+      "night": "2026-01-09",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 12.8,
+      "p_damage": 0.009,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 1.7,
+      "surface_est_min_c": -1.5,
+      "truth_tmin_c": -0.7,
+      "truth_frost": true
+    },
+    {
+      "night": "2026-01-10",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 9.9,
+      "p_damage": 0.007,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 3.0,
+      "surface_est_min_c": -1.4,
+      "truth_tmin_c": 3.7,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-10",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 68.3,
+      "p_damage": 0.696,
+      "alert_electric": true,
+      "alert_diesel": true,
+      "forecast_t2m_min_c": 0.9,
+      "surface_est_min_c": -2.3,
+      "truth_tmin_c": 3.6,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-11",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": 0.002,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 4.5,
+      "surface_est_min_c": 0.7,
+      "truth_tmin_c": 0.5,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-11",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": 0.002,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 4.2,
+      "surface_est_min_c": 1.0,
+      "truth_tmin_c": 0.2,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-13",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": 0.002,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 6.6,
+      "surface_est_min_c": 2.9,
+      "truth_tmin_c": 0.8,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-13",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": 0.002,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 4.5,
+      "surface_est_min_c": 1.3,
+      "truth_tmin_c": 0.6,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-14",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": 0.002,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 5.5,
+      "surface_est_min_c": 1.1,
+      "truth_tmin_c": 2.9,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-14",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": 0.002,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 3.7,
+      "surface_est_min_c": 0.5,
+      "truth_tmin_c": 3.1,
+      "truth_frost": false
+    }
+  ],
+  "satellite_terrain_check": {
+    "map": "notebooks/satellite_map.png",
+    "terrain_helps_beyond_elevation": true,
+    "test_rmse_c": {
+      "weather_plus_elevation": 1.863,
+      "plus_terrain": 1.839
+    },
+    "rmse_diff_95ci_c": [
+      -0.0312,
+      -0.0161
+    ],
+    "colder_c_per_0.1_susceptibility_clear_calm": -0.31,
+    "pixels": 1018,
+    "usable_nights": {
+      "2024-25": 67,
+      "2025-26": 57
+    },
+    "label": "valley-zone check at 1 km; the two demo fields share neighbouring pixels (model demonstration)"
+  },
+  "live_prediction": {
+    "date": "2026-12-19",
+    "note": "live engine run (ECMWF + GFS); see RUN_INFO.txt in the same folder",
+    "fields": [
+      {
+        "field_id": "slope-01",
+        "date": "2026-12-19",
+        "crop": "potato",
+        "risk_score": 0,
+        "model_range": [
+          0,
+          0
+        ],
+        "p_damage": 0.002,
+        "break_even": 0.04,
+        "decision": "QUIET",
+        "reasons": [
+          "clear_sky",
+          "calm_wind",
+          "below_break_even"
+        ],
+        "inputs": {
+          "t2m_min_c": 4.9,
+          "surface_est_min_c": 1.9,
+          "hours_below_threshold": 0,
+          "wind_ms": 0.6,
+          "cloud_pct": 16,
+          "terrain_susceptibility": 0.1
+        },
+        "calibrated": false
+      },
+      {
+        "field_id": "valley-01",
+        "date": "2026-12-19",
+        "crop": "potato",
+        "risk_score": 0,
+        "model_range": [
+          0,
+          0
+        ],
+        "p_damage": 0.002,
+        "break_even": 0.04,
+        "decision": "QUIET",
+        "reasons": [
+          "clear_sky",
+          "calm_wind",
+          "low_terrain",
+          "below_break_even"
+        ],
+        "inputs": {
+          "t2m_min_c": 5.1,
+          "surface_est_min_c": 0.8,
+          "hours_below_threshold": 0,
+          "wind_ms": 0.6,
+          "cloud_pct": 17,
+          "terrain_susceptibility": 0.72
+        },
+        "calibrated": false
+      }
+    ]
+  },
+  "demo_replays": [
+    {
+      "pump_type": "diesel",
+      "file": "predictions/replay/2026-01-04/diesel/slope-01.json",
+      "field_id": "slope-01",
+      "date": "2026-01-04",
+      "crop": "potato",
+      "risk_score": 55,
+      "model_range": [
+        55,
+        55
+      ],
+      "p_damage": 0.375,
+      "break_even": 0.3,
+      "decision": "ALERT",
+      "reasons": [
+        "calm_wind"
+      ],
+      "inputs": {
+        "t2m_min_c": -0.9,
+        "surface_est_min_c": -3.0,
+        "hours_below_threshold": 0,
+        "wind_ms": 0.4,
+        "cloud_pct": 55,
+        "terrain_susceptibility": 0.1
+      },
+      "calibrated": false,
+      "replay": {
+        "forecast_run": "ECMWF IFS HRES 00 UTC run of 2026-01-04 (05:30 IST), Open-Meteo Single Runs archive",
+        "gfs": "no archived GFS runs before 2026-04-02, so model_range is ECMWF only",
+        "modis_night_lst_c": -0.27,
+        "modis_surface_freezing": true,
+        "modis_note": "Aqua MODIS MYD11A1 ~01:30 view of the field's 1 km pixel; surface-freezing indicator, not crop damage; None = no clear view (cloud), not frost-free",
+        "district_warned": true
+      }
+    },
+    {
+      "pump_type": "diesel",
+      "file": "predictions/replay/2026-01-04/diesel/valley-01.json",
+      "field_id": "valley-01",
+      "date": "2026-01-04",
+      "crop": "potato",
+      "risk_score": 50,
+      "model_range": [
+        50,
+        50
+      ],
+      "p_damage": 0.275,
+      "break_even": 0.3,
+      "decision": "QUIET",
+      "reasons": [
+        "calm_wind",
+        "low_terrain",
+        "below_break_even"
+      ],
+      "inputs": {
+        "t2m_min_c": 0.9,
+        "surface_est_min_c": -2.7,
+        "hours_below_threshold": 0,
+        "wind_ms": 0.6,
+        "cloud_pct": 29,
+        "terrain_susceptibility": 0.72
+      },
+      "calibrated": false,
+      "replay": {
+        "forecast_run": "ECMWF IFS HRES 00 UTC run of 2026-01-04 (05:30 IST), Open-Meteo Single Runs archive",
+        "gfs": "no archived GFS runs before 2026-04-02, so model_range is ECMWF only",
+        "modis_night_lst_c": null,
+        "modis_surface_freezing": null,
+        "modis_note": "Aqua MODIS MYD11A1 ~01:30 view of the field's 1 km pixel; surface-freezing indicator, not crop damage; None = no clear view (cloud), not frost-free",
+        "district_warned": true
+      }
+    },
+    {
+      "pump_type": "electric",
+      "file": "predictions/replay/2026-01-04/electric/slope-01.json",
+      "field_id": "slope-01",
+      "date": "2026-01-04",
+      "crop": "potato",
+      "risk_score": 55,
+      "model_range": [
+        55,
+        55
+      ],
+      "p_damage": 0.375,
+      "break_even": 0.04,
+      "decision": "ALERT",
+      "reasons": [
+        "calm_wind"
+      ],
+      "inputs": {
+        "t2m_min_c": -0.9,
+        "surface_est_min_c": -3.0,
+        "hours_below_threshold": 0,
+        "wind_ms": 0.4,
+        "cloud_pct": 55,
+        "terrain_susceptibility": 0.1
+      },
+      "calibrated": false,
+      "replay": {
+        "forecast_run": "ECMWF IFS HRES 00 UTC run of 2026-01-04 (05:30 IST), Open-Meteo Single Runs archive",
+        "gfs": "no archived GFS runs before 2026-04-02, so model_range is ECMWF only",
+        "modis_night_lst_c": -0.27,
+        "modis_surface_freezing": true,
+        "modis_note": "Aqua MODIS MYD11A1 ~01:30 view of the field's 1 km pixel; surface-freezing indicator, not crop damage; None = no clear view (cloud), not frost-free",
+        "district_warned": true
+      }
+    },
+    {
+      "pump_type": "electric",
+      "file": "predictions/replay/2026-01-04/electric/valley-01.json",
+      "field_id": "valley-01",
+      "date": "2026-01-04",
+      "crop": "potato",
+      "risk_score": 50,
+      "model_range": [
+        50,
+        50
+      ],
+      "p_damage": 0.275,
+      "break_even": 0.04,
+      "decision": "ALERT",
+      "reasons": [
+        "calm_wind",
+        "low_terrain"
+      ],
+      "inputs": {
+        "t2m_min_c": 0.9,
+        "surface_est_min_c": -2.7,
+        "hours_below_threshold": 0,
+        "wind_ms": 0.6,
+        "cloud_pct": 29,
+        "terrain_susceptibility": 0.72
+      },
+      "calibrated": false,
+      "replay": {
+        "forecast_run": "ECMWF IFS HRES 00 UTC run of 2026-01-04 (05:30 IST), Open-Meteo Single Runs archive",
+        "gfs": "no archived GFS runs before 2026-04-02, so model_range is ECMWF only",
+        "modis_night_lst_c": null,
+        "modis_surface_freezing": null,
+        "modis_note": "Aqua MODIS MYD11A1 ~01:30 view of the field's 1 km pixel; surface-freezing indicator, not crop damage; None = no clear view (cloud), not frost-free",
+        "district_warned": true
+      }
+    },
+    {
+      "pump_type": "diesel",
+      "file": "predictions/replay/2026-01-07/diesel/slope-01.json",
+      "field_id": "slope-01",
+      "date": "2026-01-07",
+      "crop": "potato",
+      "risk_score": 73,
+      "model_range": [
+        73,
+        73
+      ],
+      "p_damage": 0.789,
+      "break_even": 0.3,
+      "decision": "ALERT",
+      "reasons": [
+        "clear_sky",
+        "calm_wind",
+        "dry_air"
+      ],
+      "inputs": {
+        "t2m_min_c": 0.2,
+        "surface_est_min_c": -3.0,
+        "hours_below_threshold": 1,
+        "wind_ms": 0.6,
+        "cloud_pct": 0,
+        "terrain_susceptibility": 0.1
+      },
+      "calibrated": false,
+      "replay": {
+        "forecast_run": "ECMWF IFS HRES 00 UTC run of 2026-01-07 (05:30 IST), Open-Meteo Single Runs archive",
+        "gfs": "no archived GFS runs before 2026-04-02, so model_range is ECMWF only",
+        "modis_night_lst_c": -0.51,
+        "modis_surface_freezing": true,
+        "modis_note": "Aqua MODIS MYD11A1 ~01:30 view of the field's 1 km pixel; surface-freezing indicator, not crop damage; None = no clear view (cloud), not frost-free",
+        "district_warned": false
+      }
+    },
+    {
+      "pump_type": "diesel",
+      "file": "predictions/replay/2026-01-07/diesel/valley-01.json",
+      "field_id": "valley-01",
+      "date": "2026-01-07",
+      "crop": "potato",
+      "risk_score": 51,
+      "model_range": [
+        51,
+        51
+      ],
+      "p_damage": 0.281,
+      "break_even": 0.3,
+      "decision": "QUIET",
+      "reasons": [
+        "clear_sky",
+        "calm_wind",
+        "low_terrain",
+        "dry_air",
+        "below_break_even"
+      ],
+      "inputs": {
+        "t2m_min_c": 1.4,
+        "surface_est_min_c": -2.7,
+        "hours_below_threshold": 0,
+        "wind_ms": 0.7,
+        "cloud_pct": 0,
+        "terrain_susceptibility": 0.72
+      },
+      "calibrated": false,
+      "replay": {
+        "forecast_run": "ECMWF IFS HRES 00 UTC run of 2026-01-07 (05:30 IST), Open-Meteo Single Runs archive",
+        "gfs": "no archived GFS runs before 2026-04-02, so model_range is ECMWF only",
+        "modis_night_lst_c": -0.09,
+        "modis_surface_freezing": true,
+        "modis_note": "Aqua MODIS MYD11A1 ~01:30 view of the field's 1 km pixel; surface-freezing indicator, not crop damage; None = no clear view (cloud), not frost-free",
+        "district_warned": false
+      }
+    },
+    {
+      "pump_type": "electric",
+      "file": "predictions/replay/2026-01-07/electric/slope-01.json",
+      "field_id": "slope-01",
+      "date": "2026-01-07",
+      "crop": "potato",
+      "risk_score": 73,
+      "model_range": [
+        73,
+        73
+      ],
+      "p_damage": 0.789,
+      "break_even": 0.04,
+      "decision": "ALERT",
+      "reasons": [
+        "clear_sky",
+        "calm_wind",
+        "dry_air"
+      ],
+      "inputs": {
+        "t2m_min_c": 0.2,
+        "surface_est_min_c": -3.0,
+        "hours_below_threshold": 1,
+        "wind_ms": 0.6,
+        "cloud_pct": 0,
+        "terrain_susceptibility": 0.1
+      },
+      "calibrated": false,
+      "replay": {
+        "forecast_run": "ECMWF IFS HRES 00 UTC run of 2026-01-07 (05:30 IST), Open-Meteo Single Runs archive",
+        "gfs": "no archived GFS runs before 2026-04-02, so model_range is ECMWF only",
+        "modis_night_lst_c": -0.51,
+        "modis_surface_freezing": true,
+        "modis_note": "Aqua MODIS MYD11A1 ~01:30 view of the field's 1 km pixel; surface-freezing indicator, not crop damage; None = no clear view (cloud), not frost-free",
+        "district_warned": false
+      }
+    },
+    {
+      "pump_type": "electric",
+      "file": "predictions/replay/2026-01-07/electric/valley-01.json",
+      "field_id": "valley-01",
+      "date": "2026-01-07",
+      "crop": "potato",
+      "risk_score": 51,
+      "model_range": [
+        51,
+        51
+      ],
+      "p_damage": 0.281,
+      "break_even": 0.04,
+      "decision": "ALERT",
+      "reasons": [
+        "clear_sky",
+        "calm_wind",
+        "low_terrain",
+        "dry_air"
+      ],
+      "inputs": {
+        "t2m_min_c": 1.4,
+        "surface_est_min_c": -2.7,
+        "hours_below_threshold": 0,
+        "wind_ms": 0.7,
+        "cloud_pct": 0,
+        "terrain_susceptibility": 0.72
+      },
+      "calibrated": false,
+      "replay": {
+        "forecast_run": "ECMWF IFS HRES 00 UTC run of 2026-01-07 (05:30 IST), Open-Meteo Single Runs archive",
+        "gfs": "no archived GFS runs before 2026-04-02, so model_range is ECMWF only",
+        "modis_night_lst_c": -0.09,
+        "modis_surface_freezing": true,
+        "modis_note": "Aqua MODIS MYD11A1 ~01:30 view of the field's 1 km pixel; surface-freezing indicator, not crop damage; None = no clear view (cloud), not frost-free",
+        "district_warned": false
+      }
+    }
+  ]
+}

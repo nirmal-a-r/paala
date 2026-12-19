@@ -1,0 +1,12 @@
+generated 2026-12-19T18:36:09+00:00 by python -m backtest.replay
+Replays of past nights from archived ECMWF 00 UTC runs (what Paala would have said at 4 PM).
+These are not live predictions. Truth column = MODIS surface-freezing proxy, seen afterwards.
+
+2026-01-07  valley-01  electric  score  51  p 0.281  break-even 0.04  ALERT  MODIS -0.09
+2026-01-07  valley-01  diesel    score  51  p 0.281  break-even 0.30  QUIET  MODIS -0.09
+2026-01-07  slope-01   electric  score  73  p 0.789  break-even 0.04  ALERT  MODIS -0.51
+2026-01-07  slope-01   diesel    score  73  p 0.789  break-even 0.30  ALERT  MODIS -0.51
+2026-01-04  valley-01  electric  score  50  p 0.275  break-even 0.04  ALERT  MODIS no clear view
+2026-01-04  valley-01  diesel    score  50  p 0.275  break-even 0.30  QUIET  MODIS no clear view
+2026-01-04  slope-01   electric  score  55  p 0.375  break-even 0.04  ALERT  MODIS -0.27
+2026-01-04  slope-01   diesel    score  55  p 0.375  break-even 0.30  ALERT  MODIS -0.27
