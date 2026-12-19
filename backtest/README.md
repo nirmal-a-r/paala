@@ -79,3 +79,36 @@ HortScience 27(3):244), and on frost nights the grass-level minimum runs about 3
 ### Headline number (template, filled only from results)
 "In winter 2025-26 the district bulletins we checked warned on N nights. Paala would have alerted on M nights for the
 valley field, catching X of Y nights that froze in the ERA5-Land proxy."
+
+---
+
+## Result of the pre-registered ERA5-Land rule (2026-12-19)
+
+**Zero frost nights in both winters, at both fields** (`results/results.json` from that run, kept as
+`results/era5_land_rule_results.json`). ERA5-Land's night minimum at 2 m stayed between about +0.2 °C and +6.5 °C
+(slope-01 coldest night +0.2 °C, valley-01 +1.4 °C). The ≤ +1 °C sensitivity rule found 2 field-nights per winter.
+So the logistic fit was **degenerate** and, as pre-registered, the engine stays `"calibrated": false` on this truth.
+
+This is a real finding, not a bug: at 1,650–1,840 m the 2 m air on winter nights is often several degrees above freezing
+(inversions over the valleys/plains below), while ECMWF's own 0 cm surface temperature in the same forecasts fell to ≤ 0 °C
+on 61–80 nights per winter. Ground frost in these hills is a **surface** phenomenon that a 2 m air-temperature rule cannot see,
+which is the engine's starting point (leaf-level cooling, not air temperature).
+
+## Addendum 1 — satellite surface-freezing truth (written after the ERA5-Land result, before downloading any MODIS data)
+
+This switches to the plan's **primary** truth (plan section 7), which was unavailable at first (no Earthdata login).
+NASA MODIS LST is now read from Microsoft Planetary Computer (`modis-11A1-061`, no login needed).
+No engine constant was changed.
+
+> **A field-night D is a surface-freezing night if Aqua MODIS MYD11A1 v061 `LST_Night_1km` for the 1 km pixel containing
+> the field, from the product dated D+1 (night overpass around 01:30 local solar time, inside night D's window), is ≤ 0.0 °C**
+> (°C = raw × 0.02 − 273.15).
+
+- Usable only when `QC_Night` bits 0–1 are `00` (good) or `01` (other quality) **and** bits 6–7 (LST error) are `00` (≤ 1 K)
+  or `01` (≤ 2 K). Raw 0 = no retrieval (usually cloud) → the night is **missing, not frost-free**, and is dropped.
+- Sensitivity (reported, not fitted): ≤ −3.0 °C (the potato damage temperature reached by overpass time) and ≤ +2.0 °C.
+- Calibration, tables and baselines are exactly as pre-registered above, on the usable (clear-at-overpass) field-nights.
+- Limits stated in advance: (1) 1 km pixels → valley-zone level, not the field itself; (2) only clear nights at overpass are
+  scored, so the fit is conditioned on clear skies; (3) LST is a surface-freezing indicator, not crop damage; (4) the
+  overpass is ~5 h before the dawn minimum, so it underestimates how cold the night got; (5) neither field has water
+  within ~500 m (ESA WorldCover), so no lake mask is needed for these two pixels; snow cover is not masked.

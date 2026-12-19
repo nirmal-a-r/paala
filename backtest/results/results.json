@@ -1,0 +1,885 @@
+{
+  "generated_utc": "2026-12-19T09:57:41+00:00",
+  "rules": "backtest/README.md (pre-registered)",
+  "truth": "ERA5-Land 2 m min <= 0.0 C (proxy validation)",
+  "assumptions": {
+    "L_inr": 10000.0,
+    "E": 0.5,
+    "farmers": {
+      "electric": {
+        "C": 200.0
+      },
+      "diesel": {
+        "C": 1500.0
+      }
+    }
+  },
+  "n_field_nights": {
+    "2024-25": 180,
+    "2025-26": 180
+  },
+  "dropped": [],
+  "truth_source_counts": {
+    "2024-25": {
+      "era5_land": 180,
+      "era5": 0
+    },
+    "2025-26": {
+      "era5_land": 180,
+      "era5": 0
+    }
+  },
+  "base_rate": {
+    "2024-25": {
+      "primary": 0,
+      "strict": 0,
+      "loose": 2
+    },
+    "2025-26": {
+      "primary": 0,
+      "strict": 0,
+      "loose": 2
+    }
+  },
+  "calibration": {
+    "paala": {
+      "degenerate": true,
+      "fit_winter": "2024-25",
+      "n": 180,
+      "n_frost": 0,
+      "auc_fit": null
+    },
+    "forecast_only": {
+      "degenerate": true,
+      "fit_winter": "2024-25",
+      "n": 180,
+      "n_frost": 0,
+      "auc_fit": null
+    }
+  },
+  "detection": {
+    "paala": {
+      "auc": null,
+      "brier": null,
+      "electric": {
+        "caught": 0,
+        "missed": 0,
+        "false_alarms": 0,
+        "correct_quiet": 180,
+        "hit_rate": null,
+        "false_alarm_ratio": null,
+        "alerts": 0
+      },
+      "diesel": {
+        "caught": 0,
+        "missed": 0,
+        "false_alarms": 0,
+        "correct_quiet": 180,
+        "hit_rate": null,
+        "false_alarm_ratio": null,
+        "alerts": 0
+      }
+    },
+    "forecast_only": {
+      "auc": null,
+      "brier": null,
+      "electric": {
+        "caught": 0,
+        "missed": 0,
+        "false_alarms": 0,
+        "correct_quiet": 180,
+        "hit_rate": null,
+        "false_alarm_ratio": null,
+        "alerts": 0
+      },
+      "diesel": {
+        "caught": 0,
+        "missed": 0,
+        "false_alarms": 0,
+        "correct_quiet": 180,
+        "hit_rate": null,
+        "false_alarm_ratio": null,
+        "alerts": 0
+      }
+    },
+    "air_rule_t2m_le_0": {
+      "caught": 0,
+      "missed": 0,
+      "false_alarms": 1,
+      "correct_quiet": 179,
+      "hit_rate": null,
+      "false_alarm_ratio": 1.0,
+      "alerts": 1
+    },
+    "district_warnings_incomplete": {
+      "caught": 0,
+      "missed": 0,
+      "false_alarms": 16,
+      "correct_quiet": 164,
+      "hit_rate": null,
+      "false_alarm_ratio": 1.0,
+      "alerts": 16
+    }
+  },
+  "decision": {
+    "paala_electric": {
+      "nights_protected": 0,
+      "unnecessary_protection_inr": 0.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 0.0
+    },
+    "paala_diesel": {
+      "nights_protected": 0,
+      "unnecessary_protection_inr": 0.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 0.0
+    },
+    "forecast_only_electric": {
+      "nights_protected": 0,
+      "unnecessary_protection_inr": 0.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 0.0
+    },
+    "forecast_only_diesel": {
+      "nights_protected": 0,
+      "unnecessary_protection_inr": 0.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 0.0
+    },
+    "air_rule_electric": {
+      "nights_protected": 1,
+      "unnecessary_protection_inr": 200.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 200.0
+    },
+    "every_night_electric": {
+      "nights_protected": 180,
+      "unnecessary_protection_inr": 36000.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 36000.0
+    },
+    "never_electric": {
+      "nights_protected": 0,
+      "unnecessary_protection_inr": 0.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 0.0
+    },
+    "district_warnings_electric": {
+      "nights_protected": 16,
+      "unnecessary_protection_inr": 3200.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 3200.0
+    },
+    "air_rule_diesel": {
+      "nights_protected": 1,
+      "unnecessary_protection_inr": 1500.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 1500.0
+    },
+    "every_night_diesel": {
+      "nights_protected": 180,
+      "unnecessary_protection_inr": 270000.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 270000.0
+    },
+    "never_diesel": {
+      "nights_protected": 0,
+      "unnecessary_protection_inr": 0.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 0.0
+    },
+    "district_warnings_diesel": {
+      "nights_protected": 16,
+      "unnecessary_protection_inr": 24000.0,
+      "protection_on_frost_nights_inr": 0.0,
+      "missed_night_losses_inr": 0.0,
+      "losses_on_protected_frost_nights_inr": 0.0,
+      "total_inr": 24000.0
+    }
+  },
+  "controls": {
+    "cloudy (night-mean cloud >= 60%)": {
+      "nights": 16,
+      "frost_nights_in_group": 0,
+      "alerts_electric": 0,
+      "alerts_diesel": 0
+    },
+    "windy (night-mean wind >= 3 m/s)": {
+      "nights": 1,
+      "frost_nights_in_group": 0,
+      "alerts_electric": 0,
+      "alerts_diesel": 0
+    },
+    "cold but no frost (truth min 0-3 C)": {
+      "nights": 13,
+      "frost_nights_in_group": 0,
+      "alerts_electric": 0,
+      "alerts_diesel": 0
+    }
+  },
+  "candidate_dates": [
+    {
+      "night": "2024-12-20",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 4.7,
+      "surface_est_min_c": 0.3,
+      "truth_tmin_c": 4.3,
+      "truth_frost": false
+    },
+    {
+      "night": "2024-12-20",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 3.2,
+      "surface_est_min_c": 0.0,
+      "truth_tmin_c": 3.1,
+      "truth_frost": false
+    },
+    {
+      "night": "2024-12-21",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 4.8,
+      "surface_est_min_c": 0.6,
+      "truth_tmin_c": 4.7,
+      "truth_frost": false
+    },
+    {
+      "night": "2024-12-21",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 3.8,
+      "surface_est_min_c": 1.9,
+      "truth_tmin_c": 3.5,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-02",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 4.7,
+      "surface_est_min_c": 0.3,
+      "truth_tmin_c": 4.3,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-02",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 3.4,
+      "surface_est_min_c": 0.3,
+      "truth_tmin_c": 3.1,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-03",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 1.2,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 2.2,
+      "surface_est_min_c": -1.1,
+      "truth_tmin_c": 5.3,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-03",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 2.6,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 1.8,
+      "surface_est_min_c": -1.2,
+      "truth_tmin_c": 4.1,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-04",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 50.3,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 0.9,
+      "surface_est_min_c": -2.7,
+      "truth_tmin_c": 4.8,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-04",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 54.9,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": -0.9,
+      "surface_est_min_c": -3.0,
+      "truth_tmin_c": 3.6,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-05",
+      "field_id": "valley-01",
+      "kind": "observed ground frost in parts of Uttarakhand (not Nainital-specific)",
+      "score": 8.1,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 1.4,
+      "surface_est_min_c": -1.7,
+      "truth_tmin_c": 3.4,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-05",
+      "field_id": "slope-01",
+      "kind": "observed ground frost in parts of Uttarakhand (not Nainital-specific)",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 1.5,
+      "surface_est_min_c": -0.2,
+      "truth_tmin_c": 2.2,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-09",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 3.7,
+      "surface_est_min_c": -0.7,
+      "truth_tmin_c": 3.7,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-09",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 12.8,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 1.7,
+      "surface_est_min_c": -1.5,
+      "truth_tmin_c": 2.5,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-10",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 9.9,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 3.0,
+      "surface_est_min_c": -1.4,
+      "truth_tmin_c": 3.6,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-10",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 68.3,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 0.9,
+      "surface_est_min_c": -2.3,
+      "truth_tmin_c": 2.4,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-11",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 4.5,
+      "surface_est_min_c": 0.7,
+      "truth_tmin_c": 4.7,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-11",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 4.2,
+      "surface_est_min_c": 1.0,
+      "truth_tmin_c": 3.5,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-13",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 6.6,
+      "surface_est_min_c": 2.9,
+      "truth_tmin_c": 5.5,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-13",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 4.5,
+      "surface_est_min_c": 1.3,
+      "truth_tmin_c": 4.3,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-14",
+      "field_id": "valley-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 5.5,
+      "surface_est_min_c": 1.1,
+      "truth_tmin_c": 4.6,
+      "truth_frost": false
+    },
+    {
+      "night": "2026-01-14",
+      "field_id": "slope-01",
+      "kind": "warning",
+      "score": 0.0,
+      "p_damage": null,
+      "alert_electric": false,
+      "alert_diesel": false,
+      "forecast_t2m_min_c": 3.7,
+      "surface_est_min_c": 0.5,
+      "truth_tmin_c": 3.4,
+      "truth_frost": false
+    }
+  ],
+  "sensitivity": {
+    "primary": {
+      "threshold_c": 0.0,
+      "auc_paala_test": null,
+      "auc_forecast_only_test": null,
+      "frost_nights_test": 0
+    },
+    "strict": {
+      "threshold_c": -1.0,
+      "auc_paala_test": null,
+      "auc_forecast_only_test": null,
+      "frost_nights_test": 0
+    },
+    "loose": {
+      "threshold_c": 1.0,
+      "auc_paala_test": 1.0,
+      "auc_forecast_only_test": 0.5,
+      "frost_nights_test": 2
+    }
+  },
+  "per_field": {
+    "valley-01": {
+      "detection": {
+        "paala": {
+          "auc": null,
+          "brier": null,
+          "electric": {
+            "caught": 0,
+            "missed": 0,
+            "false_alarms": 0,
+            "correct_quiet": 90,
+            "hit_rate": null,
+            "false_alarm_ratio": null,
+            "alerts": 0
+          },
+          "diesel": {
+            "caught": 0,
+            "missed": 0,
+            "false_alarms": 0,
+            "correct_quiet": 90,
+            "hit_rate": null,
+            "false_alarm_ratio": null,
+            "alerts": 0
+          }
+        },
+        "forecast_only": {
+          "auc": null,
+          "brier": null,
+          "electric": {
+            "caught": 0,
+            "missed": 0,
+            "false_alarms": 0,
+            "correct_quiet": 90,
+            "hit_rate": null,
+            "false_alarm_ratio": null,
+            "alerts": 0
+          },
+          "diesel": {
+            "caught": 0,
+            "missed": 0,
+            "false_alarms": 0,
+            "correct_quiet": 90,
+            "hit_rate": null,
+            "false_alarm_ratio": null,
+            "alerts": 0
+          }
+        },
+        "air_rule_t2m_le_0": {
+          "caught": 0,
+          "missed": 0,
+          "false_alarms": 0,
+          "correct_quiet": 90,
+          "hit_rate": null,
+          "false_alarm_ratio": null,
+          "alerts": 0
+        },
+        "district_warnings_incomplete": {
+          "caught": 0,
+          "missed": 0,
+          "false_alarms": 8,
+          "correct_quiet": 82,
+          "hit_rate": null,
+          "false_alarm_ratio": 1.0,
+          "alerts": 8
+        }
+      },
+      "decision": {
+        "paala_electric": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "paala_diesel": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "forecast_only_electric": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "forecast_only_diesel": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "air_rule_electric": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "every_night_electric": {
+          "nights_protected": 90,
+          "unnecessary_protection_inr": 18000.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 18000.0
+        },
+        "never_electric": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "district_warnings_electric": {
+          "nights_protected": 8,
+          "unnecessary_protection_inr": 1600.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 1600.0
+        },
+        "air_rule_diesel": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "every_night_diesel": {
+          "nights_protected": 90,
+          "unnecessary_protection_inr": 135000.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 135000.0
+        },
+        "never_diesel": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "district_warnings_diesel": {
+          "nights_protected": 8,
+          "unnecessary_protection_inr": 12000.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 12000.0
+        }
+      },
+      "frost_nights": 0,
+      "nights": 90
+    },
+    "slope-01": {
+      "detection": {
+        "paala": {
+          "auc": null,
+          "brier": null,
+          "electric": {
+            "caught": 0,
+            "missed": 0,
+            "false_alarms": 0,
+            "correct_quiet": 90,
+            "hit_rate": null,
+            "false_alarm_ratio": null,
+            "alerts": 0
+          },
+          "diesel": {
+            "caught": 0,
+            "missed": 0,
+            "false_alarms": 0,
+            "correct_quiet": 90,
+            "hit_rate": null,
+            "false_alarm_ratio": null,
+            "alerts": 0
+          }
+        },
+        "forecast_only": {
+          "auc": null,
+          "brier": null,
+          "electric": {
+            "caught": 0,
+            "missed": 0,
+            "false_alarms": 0,
+            "correct_quiet": 90,
+            "hit_rate": null,
+            "false_alarm_ratio": null,
+            "alerts": 0
+          },
+          "diesel": {
+            "caught": 0,
+            "missed": 0,
+            "false_alarms": 0,
+            "correct_quiet": 90,
+            "hit_rate": null,
+            "false_alarm_ratio": null,
+            "alerts": 0
+          }
+        },
+        "air_rule_t2m_le_0": {
+          "caught": 0,
+          "missed": 0,
+          "false_alarms": 1,
+          "correct_quiet": 89,
+          "hit_rate": null,
+          "false_alarm_ratio": 1.0,
+          "alerts": 1
+        },
+        "district_warnings_incomplete": {
+          "caught": 0,
+          "missed": 0,
+          "false_alarms": 8,
+          "correct_quiet": 82,
+          "hit_rate": null,
+          "false_alarm_ratio": 1.0,
+          "alerts": 8
+        }
+      },
+      "decision": {
+        "paala_electric": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "paala_diesel": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "forecast_only_electric": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "forecast_only_diesel": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "air_rule_electric": {
+          "nights_protected": 1,
+          "unnecessary_protection_inr": 200.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 200.0
+        },
+        "every_night_electric": {
+          "nights_protected": 90,
+          "unnecessary_protection_inr": 18000.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 18000.0
+        },
+        "never_electric": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "district_warnings_electric": {
+          "nights_protected": 8,
+          "unnecessary_protection_inr": 1600.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 1600.0
+        },
+        "air_rule_diesel": {
+          "nights_protected": 1,
+          "unnecessary_protection_inr": 1500.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 1500.0
+        },
+        "every_night_diesel": {
+          "nights_protected": 90,
+          "unnecessary_protection_inr": 135000.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 135000.0
+        },
+        "never_diesel": {
+          "nights_protected": 0,
+          "unnecessary_protection_inr": 0.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 0.0
+        },
+        "district_warnings_diesel": {
+          "nights_protected": 8,
+          "unnecessary_protection_inr": 12000.0,
+          "protection_on_frost_nights_inr": 0.0,
+          "missed_night_losses_inr": 0.0,
+          "losses_on_protected_frost_nights_inr": 0.0,
+          "total_inr": 12000.0
+        }
+      },
+      "frost_nights": 0,
+      "nights": 90
+    }
+  },
+  "headline": "In winter 2025-26 the district bulletins we checked warned on 8 nights. Paala would have alerted on 0 nights for the valley field, catching 0 of 0 nights that froze in the ERA5-Land proxy."
+}
