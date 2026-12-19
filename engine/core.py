@@ -26,7 +26,8 @@ def tonight_risk(field: dict, run_date: str, *, forecasts: dict | None = None,
         s, terr_detail = terrain.terrain_susceptibility(lat, lon)
         susc = s if susc is None else susc
         elev = terr_detail["elevation_m"] if elev is None else elev
-    susc = float(susc)
+    # float() also turns DynamoDB Decimals into plain numbers, so the output stays JSON-safe.
+    susc, elev = float(susc), float(elev)
 
     crop = (field.get("crop") or "potato").lower()
     thr, thr_source = thresholds.damage_threshold(crop, field.get("growth_stage"))
