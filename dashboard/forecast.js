@@ -12,7 +12,7 @@
       const c=Math.max(l,m,h*.5);
       const s=a-(1-c/100)*clamp((4-w)/3)*(3+2*terrain);
       wind+=w;cloud+=c;deficit+=Math.max(0,-1-s);below+=Number(s<=-3);
-      return [time,a,round(s)]
+      return [time,a,round(s),round(w),round(c,0)]
     });
     return {hours,score:round(100*(1-Math.exp(-deficit/8))),inputs:{
       wind_ms:round(wind/row.length),cloud_pct:round(cloud/row.length,0),

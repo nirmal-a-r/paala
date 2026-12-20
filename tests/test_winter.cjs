@@ -9,7 +9,7 @@ const vm=require('node:vm');
 function setup(width,height,reduce=false){
   const elements=new Map(),timers=new Map(),frames=new Map();
   let tick=0;
-  const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})},
+  const ctx=new Proxy({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})},
     {get(target,key){return target[key]??(()=>{})}});
   function element(id){
     if(id==='dialog[open]')return null;
@@ -28,7 +28,7 @@ function setup(width,height,reduce=false){
     elements.set(id,e);return e;
   }
   const context={
-    document:{...element('document'),body:element('body'),querySelector:element,getElementById:k=>element('#'+k),querySelectorAll:()=>[],createElement:()=>element('offscreen'+(++tick))},
+    document:{...element('document'),body:element('body'),documentElement:element('html'),querySelector:element,getElementById:k=>element('#'+k),querySelectorAll:()=>[],createElement:()=>element('offscreen'+(++tick))},
     innerWidth:width,innerHeight:height,devicePixelRatio:2,
     location:{hash:'#field'},scrollTo(){},localStorage:{getItem(){},setItem(){}},
     ResizeObserver:class{observe(){}disconnect(){}},MutationObserver:class{observe(){}},
@@ -56,6 +56,11 @@ test('each hourly view follows its own field, with unchanged night-level decisio
   el('#hour').oninput();
   assert.equal(el('#reading').textContent,'−0.3');
   assert.match(el('#caption').textContent,/18:30/);
+  const [,air,surface,wind,cloud]=run('current().hours[0]');
+  assert.equal(el('.weather>div:nth-child(2) b').textContent,wind.toFixed(1)+' m/s');
+  assert.equal(el('.weather>div:nth-child(3) b').textContent,cloud+'%');
+  assert.ok(air>surface);
+  assert.match(el('#root').innerHTML,/<b>Air<\/b><b>Surface °C/);
   assert.equal(el('#action').innerHTML,before);
   el('#resetNight').onclick();
   assert.equal(el('#reading').textContent,'−2.7');
@@ -88,11 +93,22 @@ test('playback stops on a modal and the story works for both cost options',()=>{
 test('terrain renders and motion can be disabled without losing data',()=>{
   const {run,el,frames}=setup(360,790);
   const before=el('#reading').textContent;
-  assert.ok(frames.size);
+  assert.equal(el('#motion').attributes['aria-pressed'],'true');
+  el('#scene').onclick();
+  assert.ok(el('body').classList.contains('moonlight'));
+  el('#scene').onclick();
+  assert.ok(!el('body').classList.contains('moonlight'));
   el('#motion').onclick();
   assert.equal(frames.size,0);
   assert.equal(el('#reading').textContent,before);
   run("location.hash='#terrain';render()");
+  assert.match(el('#legend').textContent,/Elevation/);
+  el('#lakes').onclick();
+  assert.match(el('#legend').textContent,/27%/);
+  el('#closer').onclick();
+  el('#pool').onclick();
+  assert.equal(el('#pool').attributes['aria-pressed'],'true');
+  assert.equal(el('#land').attributes['aria-pressed'],'false');
   el('#mesh').onkeydown({key:'ArrowLeft',preventDefault(){}});
   el('#center').onclick();
   assert.equal(frames.size,0);

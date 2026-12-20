@@ -23,9 +23,9 @@ def pack():
     brand = uri('mark.svg', 'image/svg+xml')
     html = html.replace('"mark.svg"', '"'+brand+'"')
     css = '\n'.join(text(name) for name in styles)
-    css = css.replace('url(valley.png)', 'var(--landscape)')
+    css = css.replace('url(valley.png)', 'var(--landscape)').replace('url(lake.png)', 'var(--lake)')
     css = css.replace('manrope-latin-wght-normal.woff2', uri('manrope-latin-wght-normal.woff2','font/woff2'))
-    assets = ':root{--landscape:url('+uri('valley.png','image/png')+')}'
+    assets = ':root{--landscape:url('+uri('valley.png','image/png')+');--lake:url('+uri('lake.png','image/png')+')}'
     html = html.replace('</head>', '<style>'+assets+'\n'+css+'</style>\n</head>')
     chunks = []
     for name in scripts:

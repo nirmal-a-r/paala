@@ -33,16 +33,25 @@ function scenario(r=current()){
 }
 const selectField=i=>{
   const next=+i;if(next===field)return;
-  field=next;transitionRender()
+  field=next;
+  if(page()==='#terrain'){
+    // Leave the camera, selected layer and zoom untouched during comparison.
+    all('button[data-field]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.field===field)));
+    $('#inspect').innerHTML='Open '+names[field].toLowerCase()+' '+icon('arrow');
+    $('#mesh').chooseField(field);
+    return
+  }
+  transitionRender()
 };
 function transitionRender(){
+  document.documentElement.dataset.to=page().slice(1);
   if(!document.startViewTransition || document.body.classList.contains('still')){
     render();return
   }
   // Scope snapshots to the changing content. The landscape moves independently.
   document.startViewTransition(render)
 }
-const goDay=d=>{night=d;$('#modal').close();if(page()!=='#field') location.hash='field';else render()};
+const goDay=d=>{night=d;$('#modal').close();if(page()!=='#field') location.hash='field';else transitionRender()};
 const M=$('#modal');
 function modal(markup){
   pauseReplay();
@@ -107,7 +116,7 @@ function fieldPage(){
       <div class="spread"><button class="text" id="low">₹200 · Electric</button><button class="text" id="high">₹1,500 · Diesel</button></div></div>
       <div class="decision"><div class="spread"><h3 id="action" aria-live="polite"></h3><button class="circle" aria-label="Edit cost assumptions" id="edit">${icon('tune')}</button></div><p id="reason"></p><button class="text" id="why"></button></div>
     </section>
-    <footer><span>${icon('moon')} ${where()} · ${dateText(night)} · ${live()?"Updated on request":"4 PM IST scenario"}</span><span>Illustrative fields & snow · Uncalibrated cost scenario</span></footer>`;
+    <footer><span>${icon('moon')} ${where()} · ${dateText(night)} · ${live()?"Updated on request":"4 PM IST scenario"}</span><span>Illustrative locations · Uncalibrated cost scenario</span></footer>`;
 }
 function updateCost(){
   const d=scenario();
@@ -140,7 +149,7 @@ function editCosts(){
 function detail(){
   const r=current(),x=r.inputs, h=r.hours;
   const curve=(idx,color)=>{
-    const v=h.flatMap(a=>a.slice(1)), min=Math.min(-1,...v),max=Math.max(...v,1);
+    const v=h.flatMap(a=>a.slice(1,3)), min=Math.min(-1,...v),max=Math.max(...v,1);
     let points=h.map((a,i)=>[15+i*370/(h.length-1),110-(a[idx]-min)*94/(max-min)]);
     return `<polyline points="${points.join(' ')}" stroke="${color}" fill="none" stroke-width="2.5"/>${points.map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2.8" fill="${color}"/>`).join('')}`
   };
@@ -203,14 +212,26 @@ function listen(){
 function terrainPage(){
   return `<section class="page"><div class="label">Nainital · ${dateText(night)}</div><h1>Two fields, 1.4 km apart.</h1>
   <p class="lead">Cold air can pool in the valley. Higher ground can still start colder. Explore both effects.</p>
-  <div class="terrain"><div class="glass relief"><div class="spread"><h3>Terrain Tiles · AWS Open Data</h3><button class="circle" aria-label="Reset rotation" id="center">${icon('turn')}</button></div>
-  <canvas id="mesh" aria-label="3D regional terrain. Drag or use arrow keys to rotate." tabindex="0"></canvas>
-  <div class="spread legend"><span>Low pooling</span><i></i><span>High</span><small>Drag to rotate</small></div></div>
+  <div class="terrain"><div class="glass relief">
+  <div class="spread">
+    <div class="switch" role="group" aria-label="Terrain layer">
+      <button id="land">Elevation</button><button id="pool">Cold air</button><button id="lakes">Water</button>
+    </div>
+    <div class="camera">
+      <span id="bearing" aria-label="North">N</span>
+      <button class="circle" id="farther" aria-label="Zoom out">−</button>
+      <button class="circle" id="closer" aria-label="Zoom in">+</button>
+      <button class="circle" id="center" aria-label="Reset view">${icon('turn')}</button>
+    </div>
+  </div>
+  <div id="sample"></div>
+  <canvas id="mesh" aria-label="Regional terrain. Drag or use the arrow keys to turn and tilt the map." aria-describedby="legend" tabindex="0"></canvas>
+  <div class="spread legend"><i id="layerKey"></i><span id="legend" aria-live="polite"></span><small>Drag to rotate</small></div></div>
   <div class="compare">${nights[night].map((r,i)=>`<button class="glass site" data-field="${i}" aria-pressed="${i===field}"><div class="spread"><h3>${names[i]}</h3><span>${Math.round(fields[i].elevation_m).toLocaleString('en-IN')} m</span></div>
   <div class="spread"><strong>${temp(r.inputs.surface_est_min_c)}C</strong><span>Risk ${r.risk_score}/100</span></div>
   <p>Air ${temp(r.inputs.t2m_min_c)}C · Pooling index ${r.inputs.terrain_susceptibility.toFixed(2)}</p></button>`).join('')}
   <button id="inspect" class="primary">Open ${names[field].toLowerCase()} ${icon('arrow')}</button></div></div>
-  <p class="note">Regional relief · 1 km cells, height exaggerated. Dots mark the nearest cells. The engine uses finer terrain samples around each illustrative field. Colour shows susceptibility to cold air pooling.</p></section>`;
+  <p class="note">AWS Terrain Tiles and ESA WorldCover · Elevation and water use 1 km cells. Heights are exaggerated. Pins mark the nearest cells. The cold-air layer uses finer terrain samples. Tap a location for its cell averages.</p></section>`;
 }
 let reportPump=0;
 function report(){
@@ -243,7 +264,7 @@ function science(){
 function guide(){
  modal(`<div class="label">Paala · पाला</div><h2>Is protection worth it?</h2>
  <p>A potato grower has one decision before nightfall. Should they spend money protecting the crop? Try the valley on 7 January, then move the cost from ₹200 to ₹1,500.</p>
- <h3>01 &nbsp; Estimate the surface low</h3><p>ECMWF air temperature, wind and cloud cover meet local elevation and slope from AWS Open Data. The two sites are examples. Snowfall is decorative and can be paused with the snowflake button.</p>
+ <h3>01 &nbsp; Estimate the surface low</h3><p>ECMWF air temperature, wind and cloud cover meet local elevation and slope from AWS Open Data. The two sites are examples. The lake and moonlit valley are scenic backdrops. Open 3D terrain to see the geographic data.</p>
  <h3>02 &nbsp; Compare costs</h3><p>A provisional weight × potential loss × preventable share gives a scenario benefit. Only a benefit above cost triggers an alert. The cost decision covers the full night, even as you drag through the hours. Verify local conditions before acting.</p>
  <h3>03 &nbsp; Check the evidence</h3><p>Listen in Hindi using the browser, or explore the winter report. The replay runs offline. The AWS scheduler and Telegram integration require deployment.</p>
  <div class="inset"><h3>AWS Lambda Powertools · v${window.PAALA.tools}</h3><p>Local replay · Structured metrics</p><code>service &nbsp; paala-replay<br>scored &nbsp; ${summary.scored} field-nights<br>caught &nbsp; ${summary.caught} &nbsp; missed &nbsp; ${summary.missed}<br>alerts &nbsp; ${summary.alerts} &nbsp; false &nbsp;&nbsp; ${summary.falseAlarms}</code></div>
@@ -260,7 +281,7 @@ function render(){
   all('nav a').forEach(a=>a.setAttribute('aria-current',a.hash===p?'page':'false'));
   $('#date').innerHTML=icon('calendar')+'<span>'+where()+' · </span>'+dateText(night)+icon('down');
   $('#root').innerHTML=p==='#terrain'?terrainPage():p==='#winter'?report():fieldPage();
-  all('[data-field]').forEach(b=>b.onclick=()=>selectField(b.dataset.field));
+  all('button[data-field]').forEach(b=>b.onclick=()=>selectField(b.dataset.field));
   if(p==='#field'){
     $('#cost').oninput=e=>{cost=+e.target.value;updateCost()};
     $('#low').onclick=()=>{$('#cost').value=cost=200;updateCost()};
@@ -287,12 +308,17 @@ window.addEventListener('hashchange',()=>{M.close();scrollTo(0,0);transitionRend
 
 
 let pauseReplay=()=>{};
+// Keep both lines and the draggable cursor on the same temperature scale.
+function chartScale(hours){
+  const values=hours.map(h=>h[2]), both=hours.flatMap(h=>h.slice(1,3));
+  const low=Math.min(...both,-.2), high=Math.max(...both,.2);
+  const px=i=>400*i/(values.length-1),py=v=>4+(high-v)*39/(high-low);
+  return {px,py,values,coldest:values.indexOf(Math.min(...values))}
+}
 function playbackPanel(hours){
-  const values=hours.map(h=>h[2]);
-  const low=Math.min(...values,-.2), high=Math.max(...values,.2);
-  const px=i=>400*i/(values.length-1), py=v=>4+(high-v)*39/(high-low);
+  const {px,py,values,coldest}=chartScale(hours);
   const points=values.map((v,i)=>px(i)+','+py(v)).join(' ');
-  const coldest=values.indexOf(Math.min(...values));
+  const air=hours.map((v,i)=>px(i)+','+py(v[1])).join(' ');
   return `<div class="playback" role="group" aria-label="Hourly surface temperature replay">
     <button id="playNight" class="circle" aria-label="Play night">${icon('play')}</button>
     <div class="track">
@@ -302,18 +328,26 @@ function playbackPanel(hours){
           <defs><linearGradient id="surfaceFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#92f6ff" stop-opacity=".35"/><stop offset="1" stop-color="#92f6ff" stop-opacity=".015"/></linearGradient></defs>
           <polygon points="0,48 ${points} 400,48" stroke="none" fill="url(#surfaceFill)"/>
           <path d="M0 ${py(0)} H400" stroke="#fff8" stroke-width="1" stroke-dasharray="4 5"/>
+          <polyline points="${air}" stroke="#ffcb98" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
           <polyline points="${points}" stroke="#a9f6ff" stroke-width="2" vector-effect="non-scaling-stroke"/>
         </svg>
         <i id="playhead" style="left:${px(coldest)/4}%;top:${py(values[coldest])/48*100}%"></i>
         <input type="range" id="hour" min="0" max="${values.length-1}" value="${coldest}" step="1" aria-label="Forecast hour, Indian Standard Time">
       </div>
-      <div class="timeMarks"><span>${hours[0][0]}</span><span>Surface · °C</span><span>${hours.at(-1)[0]} IST</span></div>
+      <div class="timeMarks"><span>${hours[0][0]}</span><span><b>Air</b><b>Surface °C</b></span><span>${hours.at(-1)[0]} IST</span></div>
     </div></div>`
 }
 function mountPlayback(r){
   const h=r.hours, bar=$('#hour'),play=$('#playNight'),head=$('#playhead'),title=$('#trackTitle');
-  const vals=h.map(v=>v[2]),min=Math.min(...vals,-.2),max=Math.max(...vals,.2);
-  const coldest=vals.indexOf(Math.min(...vals));
+  const {coldest,py}=chartScale(h);
+  function updateReading(node,next){
+    if(node.textContent===next)return;
+    if(node.textContent&&!document.body.classList.contains('still')){
+      node.animate?.([{opacity:.65,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],
+        {duration:320,easing:'ease-out'})
+    }
+    node.textContent=next
+  }
   let timer=null,pos=-1;
   const pause=()=>{
     clearInterval(timer);timer=null;
@@ -324,27 +358,31 @@ function mountPlayback(r){
   function show(i){
     const whole=i<0, selected=whole?coldest:i;
     pos=i;bar.value=selected;
-    const [time,air,value]=h[selected];
+    const [time,air,value,wind,cloud]=h[selected];
+    const breeze=whole||wind==null?r.inputs.wind_ms:wind;
+    const cover=whole||cloud==null?r.inputs.cloud_pct:cloud;
     const phase=selected/(h.length-1);
     head.style.left=phase*100+'%';
-    head.style.top=(4+(max-value)*39/(max-min))*100/48+'%';
-    bar.setAttribute('aria-valuetext',time+' IST, '+value+' degrees Celsius');
-    $('#reading').textContent=temp(whole?r.inputs.surface_est_min_c:value).slice(0,-1);
-    $('.weather>div:nth-child(2) span').textContent=whole?'Wind':'Avg wind';
-    $('.weather>div:nth-child(3) span').textContent=whole?'Cloud':'Avg cloud';
+    head.style.top=py(value)*100/48+'%';
+    bar.setAttribute('aria-valuetext',time+' IST, surface '+value+' degrees Celsius, air '+air+' degrees Celsius');
+    updateReading($('#reading'),temp(whole?r.inputs.surface_est_min_c:value).slice(0,-1));
+    $('.weather>div:nth-child(2) span').textContent=!whole&&wind==null?'Avg wind':'Wind';
+    $('.weather>div:nth-child(3) span').textContent=!whole&&cloud==null?'Avg cloud':'Cloud';
+    updateReading($('.weather>div:nth-child(2) b'),breeze.toFixed(1)+' m/s');
+    updateReading($('.weather>div:nth-child(3) b'),cover+'%');
     $('#caption').textContent=whole?'Estimated surface low':'Est. surface at '+time+' IST';
     const first=$('.weather>div');
     first.querySelector('span').textContent=whole?'Air low':'Air temp';
-    first.querySelector('b').textContent=temp(whole?r.inputs.t2m_min_c:air)+'C';
+    updateReading(first.querySelector('b'),temp(whole?r.inputs.t2m_min_c:air)+'C');
     title.textContent=whole?'Play the night':time+' IST · '+temp(value)+'C';
     $('#resetNight').disabled=whole;
     $('#playNight').title=whole?'Play the forecast hour by hour':'Play or pause the hourly forecast';
     nights[night].forEach((v,j)=>{
       const marker=whole?v.inputs.surface_est_min_c:v.hours?.find(a=>a[0]===time)?.[2];
       $('#pin'+j).classList.toggle('subzero',marker!=null&&marker<=0);
-      $('#pin'+j).textContent=marker==null?'—':temp(marker)+'C';
+      updateReading($('#pin'+j),marker==null?'—':temp(marker)+'C');
     });
-    winter.climate(value,whole?null:phase,r.inputs.wind_ms)
+    winter.climate(value,whole?null:phase,breeze)
   }
   play.onclick=()=>{
     if(timer){pause();return}
@@ -378,7 +416,7 @@ function showStory(){
     const [tag,stat,headline,copy]=cards[slide];
     frame.dataset.slide=slide;
     frame.innerHTML=`<div class="storySteps">${cards.map((c,i)=>`<button data-step="${i}" class="${i<=slide?'lit':''}" aria-label="Story ${i+1}"></button>`).join('')}</div>
-    <div class="snowSeal" aria-hidden="true"><img src="mark.svg" alt=""></div>
+
     <div class="storyBody" aria-live="polite"><div class="label">0${slide+1} &nbsp; / &nbsp; ${tag}</div>
     <strong>${stat}</strong><h2>${headline}</h2><p>${copy}</p></div>
     <div class="storyButtons"><button class="circle" aria-label="Previous slide" id="prevStory" ${slide===0?'disabled':''}>${icon('arrow')}</button>

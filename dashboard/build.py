@@ -23,16 +23,40 @@ def hourly(rec, susceptibility):
     cloud = score.effective_cloud(*(np.array(rec['cloud_' + k], float) for k in ('low', 'mid', 'high')))
     factor = (1 - cloud / 100) * score.wind_factor(np.array(rec['wind_ms'],float))
     surface = rec['t2m'] - factor * (config.SURFACE_COOLING_MAX_C + config.TERRAIN_EXTRA_MAX_C * susceptibility)
-    return [[t[-5:], a, round(float(b), 1)] for t, a, b in zip(rec['time'],rec['t2m'],surface)]
+    return [[t[-5:], a, round(float(b), 1), round(float(w), 1), round(float(c))]
+            for t, a, b, w, c in zip(rec['time'], rec['t2m'], surface, rec['wind_ms'], cloud)]
 
 
 def mesh():
     with np.load(next(ROOT.glob('**/static.npz'))) as data:
-        # Keep the native MODIS grid cells around both locations, without extrapolation.
-        sl = np.s_[5:26, 23:46]
+        # MODIS uses a sinusoidal projection. Align each row separately, retaining
+        # native cells and their east-west offsets to keep north straight on screen.
+        rows = np.arange(9, 26)
+        starts = np.abs(data['pix_lon'][rows] - 79.42).argmin(axis=1)
+        sl = rows[:, None], starts[:, None] + np.arange(32)
+        if np.any(data['n_dem'][sl] == 0):
+            raise ValueError('Terrain window contains a missing elevation cell')
+        lat, lon = data['pix_lat'][sl], data['pix_lon'][sl]
+        offsets = (lon[:, 0] - 79.42) / np.diff(lon, axis=1).mean()
+        fields = [[int(y-rows[0]), int(x-starts[y-rows[0]])] for y, x in data['field_rc']]
+        # Sample the finer AWS-derived susceptibility at each mesh vertex.
+        step = 8
+        def densify(a):
+            x = np.arange(a.shape[1])
+            return np.array([np.interp(np.arange(x[-1]*step+1)/step, x, row) for row in a])
+        def nearest(coords, axis):
+            full = densify(densify(coords).T).T
+            if full.min() < axis.min() or full.max() > axis.max():
+                raise ValueError('Missing fine coverage')
+            scale = 1 if axis[0] < axis[-1] else -1
+            return np.rint(np.interp(full*scale, axis*scale, np.arange(len(axis)))).astype(int)
+        fine = data['fine_susc'][nearest(lat, data['fine_lats']), nearest(lon, data['fine_lons'])]
         return dict(height=np.rint(data['z_mean'][sl]).astype(int).tolist(),
-                    cold=np.round(data['susc_mean'][sl],3).tolist(),
-                    fields=(data['field_rc']-[5,23]).tolist())
+                    cold=np.round(data['susc_mean'][sl], 3).tolist(),
+                    water=np.round(data['water_frac'][sl], 4).tolist(),
+                    crops=np.round(data['crop_frac'][sl], 3).tolist(),
+                    offsets=offsets.round(4).tolist(), fields=fields, step=step,
+                    fine=np.rint(fine*255).astype('uint8').tobytes().hex())
 
 
 @metrics.log_metrics
@@ -92,4 +116,4 @@ def score_weight(raw):
 if __name__ == '__main__':
     data = export({}, None)
     (ROOT/'dashboard/archive.js').write_text('window.PAALA='+json.dumps(data, allow_nan=False,
-        separators=(',',':'))+';\n', encoding='utf8')
+        separators=(',',':'))+';\n', encoding='utf8', newline='\n')

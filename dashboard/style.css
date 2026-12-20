@@ -2,11 +2,8 @@
 :root{color-scheme:dark;--ice:#aff3ff;--sub:#c2d0e9;--line:#d2e6ff35;--pad:clamp(28px,5.4vw,110px);--head:clamp(75px,10vh,105px);font:15px Manrope,'Segoe UI',sans-serif;background:#061332;color:#fbfcff}
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;isolation:isolate}
-.sky,#dust{position:fixed;inset:0;z-index:-2;pointer-events:none}
-.sky{inset:-9px;background:linear-gradient(90deg,rgba(3,14,41,.69),rgba(2,13,40,.49) 26%,transparent 60%),linear-gradient(0deg,#020d23e6,transparent 32%,transparent 80%,#040e2936),url(valley.png) 66% 46%/cover;transition:translate 1.1s ease-out,filter .7s,transform 1s,opacity .6s}
+.sky{position:fixed;inset:0;z-index:-2;pointer-events:none}
 body:not([data-page="field"]) .sky{filter:blur(16px);opacity:.38;transform:scale(1.1)}
-body:not([data-page="field"]) #dust{visibility:hidden}
-#dust{z-index:-1;width:100%;height:100%}
 a,button,select,input{color:inherit;font:inherit}
 a{text-decoration:none}
 button,a,input,select{cursor:pointer;touch-action:manipulation}
@@ -68,8 +65,6 @@ h1{margin-top:clamp(16px,2.7vh,32px);font-size:clamp(42px,min(5.2vw,7.7vh),82px)
 .marker[aria-pressed=true] span,.marker:hover span{background:#cff6ff;color:#0a2642}
 .marker:after{content:'';order:1;height:clamp(27px,5vh,65px);width:1px;background:#e4fcff}
 .marker i{order:2;width:11px;height:11px;border-radius:50%;background:white;box-shadow:0 0 0 5px #96e9ff59,0 0 0 10px #90d6ff36}
-.marker[aria-pressed=true] i{animation:pulse 3s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 6px #96e9ff69,0 0 0 16px #90d6ff10}}
 .glass,dialog{background:linear-gradient(118deg,#13274bcc,#0a1834ce);border:1px solid var(--line);border-radius:26px;backdrop-filter:blur(28px) saturate(1.2);box-shadow:inset 0 1px 2px #fff1,0 14px 40px #03091f20}
 .console{display:grid;grid-template-columns:.95fr 1.15fr 1.25fr;align-items:center;padding:clamp(20px,3vh,36px) 0;animation-delay:.07s}
 .console>div{padding:0 clamp(20px,2.6vw,55px)}
@@ -165,7 +160,6 @@ select{background:#162d52;border-radius:12px;border:1px solid var(--line);paddin
  .logo{font-size:25px;gap:6px}.logo img{width:29px}.actions{gap:13px}.pill,#date{font-size:12px;padding:10px 13px}
  #date svg{width:15px;height:15px}#date svg:first-child{margin:0}
  .overview{display:block;min-height:0;padding:28px 0 24px}
- .sky{background:linear-gradient(0deg,#061332 1%,#06133220 40%,transparent 80%),linear-gradient(90deg,#061332ac,transparent 85%),url(valley.png) 72% 0/cover no-repeat;height:680px}
  .brief{position:relative}.temperature{font-size:86px;margin-bottom:3px}
  .location{font-size:12px;gap:6px}.location svg{width:15px}
  h1{font-size:40px;margin-top:24px}.weather{margin:92px 0 23px;justify-content:space-between;color:#d7e3f6}
