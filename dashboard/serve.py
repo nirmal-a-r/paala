@@ -11,7 +11,7 @@ from engine import aws
 
 ROOT=Path(__file__).resolve().parent
 ASSETS={'index.html','style.css','mark.svg','manrope-latin-wght-normal.woff2',
-        'archive.js','forecast.js','app.js','terrain.js','Manrope-LICENSE.txt','valley.png'}
+        'archive.js','forecast.js','app.js','terrain.js','winter.js','winter.css','Manrope-LICENSE.txt','valley.png'}
 lock=Lock()
 cache={}
 

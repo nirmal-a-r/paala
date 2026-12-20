@@ -17,7 +17,7 @@ const paths={
   mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6',
   bell:'M4 17c5-5-1-12 8-13 9 1 3 8 8 13H4m6 3q2 2 4 0M12 2v2',
   moon:'M21 14A9 9 0 1 1 10 3a8 8 0 0 0 11 11Z',
-  play:'M6 4v16l14-8Z', turn:'M4 6v5h5M4 11a8.5 8.5 0 1 1 1 6',
+  pause:'M8 5v14M16 5v14',play:'M6 4v16l14-8Z', turn:'M4 6v5h5M4 11a8.5 8.5 0 1 1 1 6',
 };
 function icon(k){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'}
 all('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
@@ -31,10 +31,21 @@ function scenario(r=current()){
   const benefit=(r.weight??r.p_damage)*loss*effect/100;
   return {benefit,alert:benefit>cost,net:benefit-cost,threshold:100*cost/(loss*effect/100)};
 }
-const selectField=i=>{field=+i;render()};
+const selectField=i=>{
+  const next=+i;if(next===field)return;
+  field=next;transitionRender()
+};
+function transitionRender(){
+  if(!document.startViewTransition || document.body.classList.contains('still')){
+    render();return
+  }
+  // Scope snapshots to the changing content. The landscape moves independently.
+  document.startViewTransition(render)
+}
 const goDay=d=>{night=d;$('#modal').close();if(page()!=='#field') location.hash='field';else render()};
 const M=$('#modal');
 function modal(markup){
+  pauseReplay();
   $('#inside').innerHTML=markup;
   if(!M.open)M.showModal();
   M.scrollTop=0;
@@ -73,20 +84,21 @@ function readout(r){
   const x=r.inputs;
   const reasons=[x.cloud_pct<=20?'clear skies':null,x.wind_ms<=1.5?'light winds':null,x.terrain_susceptibility>.55?'low ground':null].filter(Boolean);
   const why=reasons.length?new Intl.ListFormat('en').format(reasons):'the overnight forecast';
-  return why.charAt(0).toUpperCase()+why.slice(1)+'. '+(scenario(r).alert?'Protection could be worth the cost.':'The estimated benefit falls short of the cost.');
+  return why.charAt(0).toUpperCase()+why.slice(1)+'. '+(scenario(r).alert?'Protection could be worth the cost.':'The estimated benefit does not exceed the cost.');
 }
 function fieldPage(){
   let r=current(), x=r.inputs;
   return `<section class="overview">
     <div class="brief">
       <div class="location">${icon('pin')} Nainital, Uttarakhand <span></span> ${icon('leaf')} Potato</div>
-      <h1>${names[field]}</h1>
-      <div class="temperature">${temp(x.surface_est_min_c)}<em>C</em></div>
-      <button class="flat muted" id="details">Estimated surface low ${icon('info')}</button>
+      <div class="fieldHeading"><h1>${names[field]}</h1><button id="fastDecision" aria-label="Jump to protection decision"></button></div>
+      <div class="temperature"><span id="reading">${temp(x.surface_est_min_c).slice(0,-1)}</span><em>°C</em></div>
+      <button class="flat muted" id="details"><span id="caption">Estimated surface low</span> ${icon('info')}</button>
       <div class="weather">${[['air','Air low',temp(x.t2m_min_c)+'C'],['wind','Wind',x.wind_ms.toFixed(1)+' m/s'],['cloud','Cloud',x.cloud_pct+'%']].map(([k,l,v])=>`<div>${icon(k)} <span>${l}</span><b>${v}</b></div>`).join('')}</div>
       <div class="row"><button class="primary" id="listen">${icon('sound')} Listen in Hindi</button><button class="flat" id="hourly">Night details ${icon('arrow')}</button></div>
     </div>
-    <div class="landmarks" aria-label="Choose an illustrative field">${nights[night].map((a,i)=>`<button class="marker m${i}" data-field="${i}" aria-pressed="${field===i}"><span>${names[i]} <strong>${temp(a.inputs.surface_est_min_c)}C</strong></span><i></i></button>`).join('')}</div>
+    <div class="landmarks" aria-label="Choose an illustrative field">${nights[night].map((a,i)=>`<button class="marker m${i}" data-field="${i}" aria-pressed="${field===i}"><span>${names[i]} <strong id="pin${i}">${temp(a.inputs.surface_est_min_c)}C</strong></span><i></i></button>`).join('')}</div>
+    ${r.hours?playbackPanel(r.hours):''}
     </section>
     <section class="console glass">
       <div class="risk"><div class="dial" style="--risk:${r.risk_score*3.6}deg"><strong>${r.risk_score}</strong><small>/ 100</small></div><div><h3>Frost risk</h3><p>${r.model_range[0]===r.model_range[1] && !saved()&&!live()?'ECMWF · 1 model':'Model range '+r.model_range.join('–')}</p><button class="text" id="riskInfo">Why this score? ${icon('arrow')}</button></div></div>
@@ -95,12 +107,16 @@ function fieldPage(){
       <div class="spread"><button class="text" id="low">₹200 · Electric</button><button class="text" id="high">₹1,500 · Diesel</button></div></div>
       <div class="decision"><div class="spread"><h3 id="action" aria-live="polite"></h3><button class="circle" aria-label="Edit cost assumptions" id="edit">${icon('tune')}</button></div><p id="reason"></p><button class="text" id="why"></button></div>
     </section>
-    <footer><span>${icon('moon')} ${where()} · ${dateText(night)} · ${live()?"Updated on request":"4 PM IST scenario"}</span><span>Illustrative fields · Uncalibrated cost scenario</span></footer>`;
+    <footer><span>${icon('moon')} ${where()} · ${dateText(night)} · ${live()?"Updated on request":"4 PM IST scenario"}</span><span>Illustrative fields & snow · Uncalibrated cost scenario</span></footer>`;
 }
 function updateCost(){
   const d=scenario();
   $('#cost').style.setProperty('--pct',((cost-200)/13)+'%');
   $('#amount').textContent=money(cost);
+  $('.decision').classList.toggle('triggered',d.alert);
+  $('#cost').setAttribute('aria-valuetext',money(cost));
+  $('#fastDecision').className=d.alert?'alert':'quiet';
+  $('#fastDecision').innerHTML=icon(d.alert?'bell':'moon')+(d.alert?'Alert':'Quiet');
   $('#action').className=d.alert?'alert':'quiet';
   $('#action').innerHTML=icon(d.alert?'bell':'moon')+(d.alert?'Frost alert':'Stay quiet');
   $('#reason').textContent=readout(current());
@@ -215,7 +231,7 @@ function report(){
   ${methods.map((m,i)=>`<tr><td>${['Paala','Air ≤ 0°C','Bulletins*'][i]}</td><td>${detection[m].caught}</td><td>${detection[m].false_alarms}</td><td>${money(costs[[0,4,6][i]+reportPump].total_inr)}</td></tr>`).join('')}</tbody></table>
   <small>*Only four district bulletins were checked. Costs include assumed losses and protection expenses.</small></article></div>
   <p class="note">52 field-nights had no usable satellite view. The fit winter contained zero proxy freezes, so the cost model remains uncalibrated. A satellite freeze cannot confirm crop damage.</p>
-  <button id="science" class="pill">Satellite check & methods ${icon('arrow')}</button></section>`
+  <div class="row"><button id="story" class="primary">${icon('play')} Play winter story</button><button id="science" class="pill">Satellite check & methods ${icon('arrow')}</button></div></section>`
 }
 function science(){
  modal(`<div class="label">Independent surface check</div><h2>What did terrain add?</h2>
@@ -227,8 +243,8 @@ function science(){
 function guide(){
  modal(`<div class="label">Paala · पाला</div><h2>Is protection worth it?</h2>
  <p>A potato grower has one decision before nightfall. Should they spend money protecting the crop? Try the valley on 7 January, then move the cost from ₹200 to ₹1,500.</p>
- <h3>01 &nbsp; Estimate the surface low</h3><p>ECMWF air temperature, wind and cloud cover meet local elevation and slope from AWS Open Data. The illustrated valley represents two example sites.</p>
- <h3>02 &nbsp; Compare costs</h3><p>A provisional weight × potential loss × preventable share gives a scenario benefit. Only a benefit above cost triggers an alert. Verify local conditions before acting.</p>
+ <h3>01 &nbsp; Estimate the surface low</h3><p>ECMWF air temperature, wind and cloud cover meet local elevation and slope from AWS Open Data. The two sites are examples. Snowfall is decorative and can be paused with the snowflake button.</p>
+ <h3>02 &nbsp; Compare costs</h3><p>A provisional weight × potential loss × preventable share gives a scenario benefit. Only a benefit above cost triggers an alert. The cost decision covers the full night, even as you drag through the hours. Verify local conditions before acting.</p>
  <h3>03 &nbsp; Check the evidence</h3><p>Listen in Hindi using the browser, or explore the winter report. The replay runs offline. The AWS scheduler and Telegram integration require deployment.</p>
  <div class="inset"><h3>AWS Lambda Powertools · v${window.PAALA.tools}</h3><p>Local replay · Structured metrics</p><code>service &nbsp; paala-replay<br>scored &nbsp; ${summary.scored} field-nights<br>caught &nbsp; ${summary.caught} &nbsp; missed &nbsp; ${summary.missed}<br>alerts &nbsp; ${summary.alerts} &nbsp; false &nbsp;&nbsp; ${summary.falseAlarms}</code></div>
  <button class="primary" data-night="2026-01-07" data-f="0" id="start">Try the valley ${icon('arrow')}</button>`);
@@ -239,6 +255,8 @@ function render(){
   destroy();destroy=()=>{};
   const p=page();
   document.body.dataset.page=p.slice(1);
+  document.body.dataset.field=field?'slope':'valley';
+  winter.climate(current().inputs.surface_est_min_c,null,current().inputs.wind_ms);
   all('nav a').forEach(a=>a.setAttribute('aria-current',a.hash===p?'page':'false'));
   $('#date').innerHTML=icon('calendar')+'<span>'+where()+' · </span>'+dateText(night)+icon('down');
   $('#root').innerHTML=p==='#terrain'?terrainPage():p==='#winter'?report():fieldPage();
@@ -249,33 +267,150 @@ function render(){
     $('#high').onclick=()=>{$('#cost').value=cost=1500;updateCost()};
     $('#why').onclick=$('#edit').onclick=editCosts;
     $('#details').onclick=$('#hourly').onclick=$('#riskInfo').onclick=detail;
-    $('#listen').onclick=listen;updateCost();
+    $('#listen').onclick=listen;
+    $('#fastDecision').onclick=()=>{
+      $('.console').scrollIntoView({behavior:document.body.classList.contains('still')?'instant':'smooth',block:'center'});
+      $('#cost').focus({preventScroll:true})
+    };
+    updateCost();
+    if(current().hours)destroy=mountPlayback(current());
   }else if(p==='#terrain'){
     destroy=mountTerrain($('#mesh'),grid,field);$('#inspect').onclick=()=>location.hash='field'
   }else{
     $('#electric').onclick=()=>{reportPump=0;render()};
     $('#diesel').onclick=()=>{reportPump=1;render()};
-    $('#science').onclick=science;
+    $('#science').onclick=science;$('#story').onclick=showStory;
     all('.cell').forEach(b=>b.onclick=()=>{field=+b.dataset.f;cost=reportPump?1500:200;loss=10000;effect=50;goDay(b.dataset.night)})
   }
 }
-window.addEventListener('hashchange',()=>{M.close();scrollTo(0,0);render()});
+window.addEventListener('hashchange',()=>{M.close();scrollTo(0,0);transitionRender()});
+
+
+let pauseReplay=()=>{};
+function playbackPanel(hours){
+  const values=hours.map(h=>h[2]);
+  const low=Math.min(...values,-.2), high=Math.max(...values,.2);
+  const px=i=>400*i/(values.length-1), py=v=>4+(high-v)*39/(high-low);
+  const points=values.map((v,i)=>px(i)+','+py(v)).join(' ');
+  const coldest=values.indexOf(Math.min(...values));
+  return `<div class="playback" role="group" aria-label="Hourly surface temperature replay">
+    <button id="playNight" class="circle" aria-label="Play night">${icon('play')}</button>
+    <div class="track">
+      <div class="trackHead"><span id="trackTitle">Play the night</span><button id="resetNight" title="Show overnight low">Night low ${icon('turn')}</button></div>
+      <div class="plot">
+        <svg viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="surfaceFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#92f6ff" stop-opacity=".35"/><stop offset="1" stop-color="#92f6ff" stop-opacity=".015"/></linearGradient></defs>
+          <polygon points="0,48 ${points} 400,48" stroke="none" fill="url(#surfaceFill)"/>
+          <path d="M0 ${py(0)} H400" stroke="#fff8" stroke-width="1" stroke-dasharray="4 5"/>
+          <polyline points="${points}" stroke="#a9f6ff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <i id="playhead" style="left:${px(coldest)/4}%;top:${py(values[coldest])/48*100}%"></i>
+        <input type="range" id="hour" min="0" max="${values.length-1}" value="${coldest}" step="1" aria-label="Forecast hour, Indian Standard Time">
+      </div>
+      <div class="timeMarks"><span>${hours[0][0]}</span><span>Surface · °C</span><span>${hours.at(-1)[0]} IST</span></div>
+    </div></div>`
+}
+function mountPlayback(r){
+  const h=r.hours, bar=$('#hour'),play=$('#playNight'),head=$('#playhead'),title=$('#trackTitle');
+  const vals=h.map(v=>v[2]),min=Math.min(...vals,-.2),max=Math.max(...vals,.2);
+  const coldest=vals.indexOf(Math.min(...vals));
+  let timer=null,pos=-1;
+  const pause=()=>{
+    clearInterval(timer);timer=null;
+    play.innerHTML=icon('play');play.setAttribute('aria-label','Play night');
+    play.classList.remove('active');
+  };
+  pauseReplay=pause;
+  function show(i){
+    const whole=i<0, selected=whole?coldest:i;
+    pos=i;bar.value=selected;
+    const [time,air,value]=h[selected];
+    const phase=selected/(h.length-1);
+    head.style.left=phase*100+'%';
+    head.style.top=(4+(max-value)*39/(max-min))*100/48+'%';
+    bar.setAttribute('aria-valuetext',time+' IST, '+value+' degrees Celsius');
+    $('#reading').textContent=temp(whole?r.inputs.surface_est_min_c:value).slice(0,-1);
+    $('.weather>div:nth-child(2) span').textContent=whole?'Wind':'Avg wind';
+    $('.weather>div:nth-child(3) span').textContent=whole?'Cloud':'Avg cloud';
+    $('#caption').textContent=whole?'Estimated surface low':'Est. surface at '+time+' IST';
+    const first=$('.weather>div');
+    first.querySelector('span').textContent=whole?'Air low':'Air temp';
+    first.querySelector('b').textContent=temp(whole?r.inputs.t2m_min_c:air)+'C';
+    title.textContent=whole?'Play the night':time+' IST · '+temp(value)+'C';
+    $('#resetNight').disabled=whole;
+    $('#playNight').title=whole?'Play the forecast hour by hour':'Play or pause the hourly forecast';
+    nights[night].forEach((v,j)=>{
+      const marker=whole?v.inputs.surface_est_min_c:v.hours?.find(a=>a[0]===time)?.[2];
+      $('#pin'+j).classList.toggle('subzero',marker!=null&&marker<=0);
+      $('#pin'+j).textContent=marker==null?'—':temp(marker)+'C';
+    });
+    winter.climate(value,whole?null:phase,r.inputs.wind_ms)
+  }
+  play.onclick=()=>{
+    if(timer){pause();return}
+    show(pos<0||pos===h.length-1?0:pos);
+    play.innerHTML=icon('pause');play.setAttribute('aria-label','Pause night');play.classList.add('active');
+    timer=setInterval(()=>{if(pos===h.length-1){pause();show(-1)}else show(pos+1)},1250)
+  };
+  bar.oninput=()=>{pause();show(+bar.value)};
+  $('#resetNight').onclick=()=>{pause();show(-1)};
+  document.addEventListener('visibilitychange',pause);
+  show(-1);
+  return ()=>{pause();pauseReplay=()=>{};document.removeEventListener('visibilitychange',pause)}
+}
+
+function showStory(){
+  const comparison=detection[reportPump], allEvents=comparison.caught+comparison.missed;
+  const cards=[
+    ['The winter in numbers','90','nights in Nainital','Two potato fields, 1.4 km apart. We replayed the forecast available each afternoon before sunset.'],
+    ['Seen from space',String(summary.scored),'clear field-nights','NASA Aqua MODIS saw '+allEvents+' surface freezes. We left out 52 field-nights with no usable satellite view.'],
+    ['The simple air rule','1 / '+allEvents,'freezes caught','What if we only checked for air at or below 0°C? Cold crop surfaces can go unnoticed on clear, calm nights.'],
+    [reportPump?'Diesel · ₹1,500 per night':'Electric · ₹200 per night',comparison.caught+' / '+allEvents,'freezes flagged by Paala',comparison.alerts+' alerts, '+comparison.missed+' missed freezes and '+comparison.false_alarms+' false alarm. These are satellite observations of the ground. Crop damage is unknown.'],
+    ['A decision before dark','₹200','or ₹1,500?','On 7 January, the valley scored 51. Changing the pump cost changed the decision. Replay it yourself with the same forecast and an illustrative cost model.']
+  ];
+  let slide=0,playing=!minimal.matches&&!document.body.classList.contains('still'),timer;
+  M.classList.add('story');
+  M.setAttribute('aria-label','Winter story');
+  modal('<div id="storyFrame"></div>');
+  const frame=$('#storyFrame');
+  function paint(){
+    clearTimeout(timer);
+    const [tag,stat,headline,copy]=cards[slide];
+    frame.dataset.slide=slide;
+    frame.innerHTML=`<div class="storySteps">${cards.map((c,i)=>`<button data-step="${i}" class="${i<=slide?'lit':''}" aria-label="Story ${i+1}"></button>`).join('')}</div>
+    <div class="snowSeal" aria-hidden="true"><img src="mark.svg" alt=""></div>
+    <div class="storyBody" aria-live="polite"><div class="label">0${slide+1} &nbsp; / &nbsp; ${tag}</div>
+    <strong>${stat}</strong><h2>${headline}</h2><p>${copy}</p></div>
+    <div class="storyButtons"><button class="circle" aria-label="Previous slide" id="prevStory" ${slide===0?'disabled':''}>${icon('arrow')}</button>
+    <button class="circle" id="holdStory" aria-label="${playing?'Pause':'Resume'} story">${icon(playing?'pause':'play')}</button>
+    <button class="primary" id="nextStory">${slide===cards.length-1?'Try the valley':'Next'} ${icon('arrow')}</button></div>`;
+    $('#prevStory').onclick=()=>move(slide-1);
+    $('#nextStory').onclick=()=>move(slide+1);
+    $('#holdStory').onclick=()=>{playing=!playing;if(playing&&slide===cards.length-1)slide=0;paint();$('#holdStory').focus()};
+    all('[data-step]').forEach(b=>b.onclick=()=>move(+b.dataset.step));
+    if(playing)timer=setTimeout(()=>move(slide+1),7600);
+  }
+  function move(i){
+    if(i<0)return;
+    if(i>=cards.length){field=0;cost=200;loss=10000;effect=50;goDay('2026-01-07');return}
+    slide=i;if(i===cards.length-1)playing=false;paint()
+  }
+  const keys=e=>{if(e.key==='ArrowRight')move(slide+1);if(e.key==='ArrowLeft')move(slide-1)};
+  let touchX=null;
+  frame.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX},{passive:true});
+  frame.addEventListener('touchend',e=>{
+    const delta=e.changedTouches[0].clientX-touchX;
+    if(touchX!==null&&Math.abs(delta)>60)move(slide+(delta<0?1:-1));
+    touchX=null
+  },{passive:true});
+  const stall=()=>{if(document.hidden&&M.open){playing=false;paint()}};
+  M.addEventListener('keydown',keys);
+  document.addEventListener('visibilitychange',stall);
+  M.addEventListener('close',()=>{
+    clearTimeout(timer);M.classList.remove('story');M.removeAttribute('aria-label');M.removeEventListener('keydown',keys);
+    document.removeEventListener('visibilitychange',stall)
+  },{once:true});
+  paint();
+}
 window.speechSynthesis?.getVoices();
 render();
-if(!minimal.matches){
-  const cv=$('#dust'),ctx=cv.getContext('2d'),pts=Array.from({length:66},()=>[Math.random(),Math.random(),Math.random()]),sky=$('.sky');
-  let start=0;
-  function frame(t){
-    requestAnimationFrame(frame);
-    if(t-start<44||document.hidden||page()!=='#field')return;
-    start=t;
-    if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}
-    ctx.clearRect(0,0,cv.width,cv.height);
-    for(const [x,y,z] of pts){
-      ctx.fillStyle='rgba(220,247,255,'+(.1+.28*z+.1*Math.sin(t*.001+x*100))+')';
-      ctx.beginPath();ctx.arc(x*cv.width+Math.sin(t/4000+z*100)*10,((y+t*(.000003+z*.000008))%1)*cv.height,.5+z,0,7);ctx.fill()
-    }
-  }
-  requestAnimationFrame(frame);
-  window.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')sky.style.translate=(.5-e.clientX/innerWidth)*12+'px '+(.5-e.clientY/innerHeight)*9+'px'});
-}

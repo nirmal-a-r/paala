@@ -7,14 +7,19 @@
 <meta name="description" content="Explore frost risk in two Nainital potato fields. Compare terrain, protection costs and a winter of satellite observations.">
 <link rel="icon" href="mark.svg"><link rel="preload" href="valley.png" as="image"><link rel="preload" href="manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script defer src="archive.js"></script><script defer src="forecast.js"></script><script defer src="terrain.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="winter.css">
+<script defer src="archive.js"></script><script defer src="forecast.js"></script><script defer src="terrain.js"></script><script defer src="winter.js"></script><script defer src="app.js"></script>
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div><canvas id="dust" aria-hidden="true"></canvas>
+<div class="sky" aria-hidden="true"></div>
+<div class="airlight" aria-hidden="true"></div>
+<div class="haze" aria-hidden="true"></div>
+<canvas id="dust" aria-hidden="true"></canvas>
+<canvas id="ice" aria-hidden="true"></canvas>
 <header>
 <a class="logo" href="#field"><img src="mark.svg" alt="">Paala</a>
 <nav aria-label="Main"><a href="#field">Field view</a><a href="#terrain">3D terrain</a><a href="#winter">Winter report</a></nav>
-<div class="actions"><button id="guide" class="flat"><i data-icon="info"></i>How it works</button><button id="date" class="pill"></button></div>
+<div class="actions"><button id="guide" class="flat" aria-label="How it works"><i data-icon="info"></i>How it works</button><button id="motion" class="circle" aria-label="Winter effects"><img src="mark.svg" alt=""></button><button id="date" class="pill"></button></div>
 </header>
 <main id="root"></main>
 <dialog id="modal"><div id="inside"></div><button id="close" aria-label="Close" class="circle"><i data-icon="x"></i></button></dialog>
