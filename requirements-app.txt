@@ -1,0 +1,4 @@
+numpy>=1.26,<3
+aws-lambda-powertools==3.14.0
+jmespath==1.0.1
+typing-extensions>=4.11
