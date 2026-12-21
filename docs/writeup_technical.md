@@ -94,9 +94,12 @@ temperatures **beyond elevation**, fitting on 2024-25 and testing on 2025-26.
 
 ## 6. Where AWS fits in the engine
 
-Terrain Tiles and ESA WorldCover are read from **AWS Open Data** (S3). The engine needs only numpy, so it runs in **Lambda**
-with the AWS SDK for pandas layer; `engine/aws.py` holds the Lambda entry point and the DynamoDB conversions (Decimal in,
-Decimal out) for the `Fields` and `Predictions` tables. NASA MODIS was read from Microsoft Planetary Computer's public mirror because no
+Terrain Tiles and ESA WorldCover are read from **AWS Open Data** (S3). The dashboard's winter replay
+(`python -m dashboard.build`) runs the engine on all 180 test field-nights under **AWS Lambda Powertools for Python**
+(structured logs and CloudWatch-format metrics), locally. The engine needs only numpy, so it is written to run in
+**Lambda** with the AWS SDK for pandas layer: `engine/aws.py` holds a Lambda-style handler (the dashboard's local server
+calls it) and the DynamoDB conversions (Decimal in, Decimal out). No cloud deployment (Lambda, scheduler, DynamoDB) is
+part of this submission. NASA MODIS was read from Microsoft Planetary Computer's public mirror because no
 NASA Earthdata login was available (the plan expected Earthdata on AWS).
 
 ## 7. AI tools used (engine part)

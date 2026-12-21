@@ -1,4 +1,4 @@
-"""Glue for running the engine in AWS Lambda next to DynamoDB (Member C's run_nightly, Member B's bot).
+"""Glue for running the engine in AWS Lambda next to DynamoDB (a 4 PM scheduled Lambda, a bot).
 
 DynamoDB hands numbers back as Decimal and refuses Python floats on put_item, so convert at the edges:
 

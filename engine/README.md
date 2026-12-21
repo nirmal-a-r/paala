@@ -18,9 +18,12 @@ Dependencies: Python 3.10+, numpy. Pillow is optional (a built-in PNG decoder is
 | `fields.json` | The two illustrative demo fields. |
 | `aws.py` | Lambda entry point `handler(event, context)`, DynamoDB conversions `from_dynamo` / `to_dynamo`, `field_terrain(lat, lon)` for onboarding, `ist_today()`. |
 
-## For B and C: plugging the engine in
+## Wiring into AWS (for a later cloud deployment)
 
-**C, `run_nightly` Lambda (4 PM IST):**
+The submission runs locally (dashboard + replay). Nothing below is deployed yet; it is how the engine plugs into the
+planned 4 PM Lambda, DynamoDB tables and bot. Today `dashboard/serve.py` already calls `engine.aws.handler` for tonight.
+
+**`run_nightly` Lambda (4 PM IST):**
 ```python
 from engine import tonight_risk
 from engine.aws import from_dynamo, to_dynamo, ist_today
@@ -29,7 +32,7 @@ for item in fields_table.scan()["Items"]:
     result = tonight_risk(from_dynamo(item), ist_today())   # Decimal rows are fine; output is JSON-safe
     predictions_table.put_item(Item=to_dynamo(result))      # boto3 refuses floats; to_dynamo makes them Decimal
     if result["decision"] == "ALERT":
-        ...                                                 # B's send-voice function
+        ...                                                 # send the Hindi alert
 ```
 Or point a Lambda at `engine.aws.handler` with `{"fields": [...rows...], "brief": true}`; one bad row is reported
 in `errors` and does not stop the others.
@@ -39,15 +42,15 @@ in `errors` and does not stop the others.
   Terrain Tiles for a row with no stored terrain.
 - Pass the IST date (`ist_today()`); Lambda's clock is UTC.
 
-**C, dashboard:** read `backtest/results/dashboard.json` (`python -m backtest.export_dashboard`), not
+**Dashboard:** read `backtest/results/dashboard.json` (`python -m backtest.export_dashboard`), not
 `results/modis/results.json`. The raw file also holds the empty calibrated variants (`detection.paala` shows 0 caught);
 the dashboard file keeps only the rows to show, with labels, the satellite check, the latest live prediction and the
 replayed demo nights. Cost slider: `ALERT when p_damage > C / (L × E)`, with L and E from `assumptions`.
 
-**B, onboarding:** after the location pin, store `field_terrain(lat, lon)` on the Fields row. It adds
+**Bot onboarding:** after the location pin, store `field_terrain(lat, lon)` on the Fields row. It adds
 `terrain_susceptibility` (in the contract) and `elevation_m` (extra attribute), so the nightly run skips Terrain Tiles.
 
-**B, alert wording:** speak from `reasons` and `decision`. `hours_below_threshold` can be 0 on an ALERT night (the score
+**Alert wording (bot or dashboard):** speak from `reasons` and `decision`. `hours_below_threshold` can be 0 on an ALERT night (the score
 also counts hours within 2 °C of the damage temperature), so don't say "N hours below freezing". `p_damage` is not
 calibrated: never say it as "a 28% chance".
 

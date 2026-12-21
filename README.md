@@ -50,8 +50,9 @@ tonight_risk(field_row, "2026-12-19")   # one row of the Fields table -> one JSO
 ```
 
 Details, sources and every constant (each labelled SOURCE or ASSUMPTION): [`engine/README.md`](engine/README.md),
-[`engine/config.py`](engine/config.py). Lambda and DynamoDB wiring for the bot and scheduler: `engine/aws.py` and the
-"For B and C" section of [`engine/README.md`](engine/README.md).
+[`engine/config.py`](engine/config.py). `engine/aws.py` holds a Lambda-style handler (the dashboard's local server,
+`python -m dashboard.serve`, calls it for tonight's forecast) and DynamoDB conversions for a later cloud deployment;
+see "Wiring into AWS" in [`engine/README.md`](engine/README.md).
 
 ## Validation
 
