@@ -98,9 +98,10 @@ def main():
            "Rules: see `README.md` (pre-registered rule, then Addendum 1). Per-night rows: `results/<truth>/nights.csv`.", ""]
     txt.append(section("modis"))
     txt.append(section("era5_land"))
-    with open(os.path.join(R, "RESULTS.md"), "w") as f:
+    # utf-8 explicitly: the tables contain "≤" and "°", which Windows' default encoding (cp1252) cannot write.
+    with open(os.path.join(R, "RESULTS.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(txt))
-    print(open(os.path.join(R, "RESULTS.md")).read())
+    print("wrote backtest/results/RESULTS.md")
 
 
 if __name__ == "__main__":
