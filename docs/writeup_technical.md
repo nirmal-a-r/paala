@@ -1,12 +1,10 @@
-# Paala — technical section (engine, validation, honest limits)
+# Paala technical appendix
 
-*Member A section for the submission writeup. Every number below comes from files in this repo:
-`predictions/`, `backtest/results/RESULTS.md`, `backtest/results/modis/results.json`, `notebooks/satellite_results.json`.*
+[Read the full Winter Hacks writeup and AI disclosure](writeup.md). The numerical results come from the saved [predictions](../predictions/), [backtest](../backtest/results/RESULTS.md) and [satellite analysis](../notebooks/satellite_results.json).
 
 ## 1. The risk engine
 
-`engine/` is a plain Python package (standard library + numpy) that runs unchanged in Lambda, in the bot and in the
-backtest. `tonight_risk(field, run_date)` returns one JSON per field per night in the agreed contract.
+`engine/` is a Python package using NumPy and the standard library. The local forecast server and archived replay share this code. `tonight_risk(field, run_date)` returns one JSON per field per night in the agreed contract.
 Every constant lives in `engine/config.py`, labelled **SOURCE** or **ASSUMPTION**.
 
 | Step | What it does | Source / status |
@@ -14,7 +12,7 @@ Every constant lives in `engine/config.py`, labelled **SOURCE** or **ASSUMPTION*
 | Forecast | Hourly 2 m temperature, dew point, low/mid/high cloud, 10 m wind for 18:00–08:00 IST from **ECMWF IFS HRES 9 km** (primary) and **GFS** (second opinion), via Open-Meteo, downscaled to the field's elevation | ECMWF HRES is used because its archived 00 UTC runs exist from March 2024, so the live model is the backtested model |
 | Surface cooling | Surface estimate = air − f × (3 °C + 2 °C × terrain), where f = (1 − effective cloud) × wind factor (full below 1 m/s, none above 4 m/s) | 3 °C: CSIRO grass-minimum study. Cloud/wind shape and 2 °C terrain term: assumptions |
 | Terrain susceptibility (0–1) | From Terrain Tiles (AWS Open Data, ~17 m): how far the field sits below its 1 km surroundings (70%) and how flat it is (30%) | Cold-air drainage (Alberta Agriculture). Weights: assumptions, tested by satellite (section 4) |
-| Damage temperature | Potato: −3 °C at leaf level | Lindstrom, Olson & Carter 1992, HortScience 27(3):244. Member B's `data/crop_thresholds.json` overrides it when present |
+| Damage temperature | Potato: −3 °C at leaf level | Lindstrom, Olson & Carter 1992, HortScience 27(3):244. This build uses the potato threshold in `engine/config.py` |
 | Risk score (0–100) | 100 × (1 − e^(−D/8)), D = degree-hours of the surface estimate below (damage temperature + 2 °C) | Shape: assumption. Shown with the **model-disagreement range** (ECMWF vs GFS), not a confidence interval |
 | Decision | ALERT when P × L × E > C; break-even = C ÷ (L × E) | L = ₹10,000, E = 0.5, C = ₹200 electric / ₹1,500 diesel are labelled assumptions |
 
@@ -31,10 +29,10 @@ although the valley is 185 m lower.
 ## 2. Validation design (pre-registered)
 
 The frost rule, methods and tables were committed to `backtest/README.md` **before** any backtest data was downloaded
-(see git history). Forecasts: the archived ECMWF 00 UTC run of each night (05:30 IST, before the 4 PM alert).
+(see git history). Forecasts: the archived ECMWF 00 UTC run of each night (05:30 IST, before the 4 PM decision).
 Fit winter Dec 2024–Feb 2025, test winter Dec 2025–Feb 2026, both fields.
 
-The first truth, ERA5-Land 2 m minimum ≤ 0 °C, found **zero** frost nights in both winters: at 1,650–1,840 m the
+The first comparison, ERA5-Land 2 m minimum ≤ 0 °C, found **zero** frost nights in both winters: at 1,650–1,840 m the
 coldest 2 m night minimum was +0.2 °C, while ECMWF's own ground temperature fell to ≤ 0 °C on 61–80 nights per winter.
 Ground frost in these hills is a surface effect that air temperature misses. We reported this and switched to the plan's
 primary truth, written down before that data was downloaded: **Aqua MODIS night land-surface temperature ≤ 0 °C** at the
@@ -96,12 +94,11 @@ temperatures **beyond elevation**, fitting on 2024-25 and testing on 2025-26.
 
 Terrain Tiles and ESA WorldCover are read from **AWS Open Data** (S3). The dashboard's winter replay
 (`python -m dashboard.build`) runs the engine on all 180 test field-nights under **AWS Lambda Powertools for Python**
-(structured logs and CloudWatch-format metrics), locally. The engine needs only numpy, so it is written to run in
-**Lambda** with the AWS SDK for pandas layer: `engine/aws.py` holds a Lambda-style handler (the dashboard's local server
+(structured logs and CloudWatch-format metrics), locally. For a possible future deployment, `engine/aws.py` holds a Lambda-style handler (the dashboard's local server
 calls it) and the DynamoDB conversions (Decimal in, Decimal out). No cloud deployment (Lambda, scheduler, DynamoDB) is
 part of this submission. NASA MODIS was read from Microsoft Planetary Computer's public mirror because no
 NASA Earthdata login was available (the plan expected Earthdata on AWS).
 
-## 7. AI tools used (engine part)
+## 7. AI tools used for the engine
 
 The engine, backtest and satellite notebook code and this section were written with **Claude Code** (Anthropic).

@@ -4,7 +4,7 @@ Paala helps potato growers in Nainital decide before dark whether frost protecti
 The prototype compares two example fields 1.4 km apart using hourly forecasts, terrain and the cost of running a pump.
 Built for WeMakeDevs x AWS Winter Hacks 2026.
 
-**[Watch the narrated demo (2 min 57 s)](https://github.com/nirmal-a-r/paala/raw/refs/heads/main/Paala-Demo.mp4)**
+**[Watch on YouTube](https://youtu.be/eleQuKFBviE) · [Read the Winter Hacks writeup and AI disclosure](docs/writeup.md) · [Download the MP4](https://github.com/nirmal-a-r/paala/raw/refs/heads/main/Paala-Demo.mp4)**
 
 ## Try the dashboard
 
@@ -13,7 +13,7 @@ The archived replay works offline. To make one portable file, run `python -m das
 from the repository root and open the resulting file in a browser.
 
 1. Start with the valley on 7 January 2026. Play the night and compare air temperature with the estimated surface temperature.
-2. Change the protection cost from Rs 200 to Rs 1,500. The risk score stays at 51 while the decision changes.
+2. Change the protection cost from ₹200 to ₹1,500. The risk score stays at 51 while the decision changes.
 3. Rotate the terrain, compare water coverage and cold-air pooling, then open a missed event in the winter report.
 4. Try the Hindi alert. Speech depends on device support. The transcript works without a Hindi voice.
 
@@ -21,6 +21,20 @@ The replay uses **AWS Lambda Powertools for Python** locally for structured logg
 Terrain Tiles and ESA WorldCover on AWS Open Data supply elevation and land cover.
 Cloud scheduling and automatic message delivery are outside the running dashboard.
 The two landscapes are illustrations. The map uses measured elevation cells and a modelled pooling index.
+
+## Reproduce the AWS replay
+
+With Python 3.10 or newer, run these commands from the repository root. The cached replay needs no cloud credentials.
+
+```bash
+python -m pip install -r requirements-app.txt
+python -m dashboard.build
+```
+
+The builder checks 180 field-nights against the [published report](backtest/results/RESULTS.md).
+Powertools prints structured logs and local metrics for 128 usable observations, 5 alerts, 4 catches,
+4 misses and 1 false alarm under the ₹200 scenario. The 52 missing observations are excluded.
+For the browser tests, run `node --test tests/test_dashboard.cjs tests/test_winter.cjs` with Node.js 20 or newer.
 
 ## Repository layout
 
@@ -30,7 +44,7 @@ backtest/      pre-registered frost rules, backtest + calibration scripts, cache
 notebooks/     satellite check of the terrain step (NASA MODIS night surface temperature)
 predictions/   saved engine outputs (real prediction for the night of 19 Dec 2026; replay/ = past nights re-run
                from archived forecasts, for demos)
-docs/          technical writeup section, 30 s technical video script
+docs/          submission writeup, technical appendix and video notes
 tests/         offline engine tests
 dashboard/     interactive field view, terrain, replay and portable HTML builder
 ```
@@ -40,7 +54,8 @@ dashboard/     interactive field view, terrain, replay and portable HTML builder
 Python 3.10+ and numpy (see `requirements.txt`).
 
 ```bash
-python -m engine --date 2026-12-19 --brief          # both demo fields, prints the JSON contract
+python -m pip install -r requirements.txt
+python -m engine --brief                            # current forecast, needs internet
 python -m pytest -q tests                           # offline tests
 ```
 
@@ -61,7 +76,7 @@ see "Wiring into AWS" in [`engine/README.md`](engine/README.md).
   `python -m backtest.fetch && python -m backtest.modis && python -m backtest.run --truth modis && python -m backtest.report`.
 - Satellite check of the terrain step: [`notebooks/satellite.ipynb`](notebooks/satellite.ipynb),
   design in [`notebooks/README.md`](notebooks/README.md), map in `notebooks/satellite_map.png`.
-- Technical writeup section: [`docs/writeup_technical.md`](docs/writeup_technical.md).
+- Technical appendix: [`docs/writeup_technical.md`](docs/writeup_technical.md).
 - Dashboard data: `python -m backtest.export_dashboard` writes `backtest/results/dashboard.json` (only the rows to show).
 - Demo nights: `python -m backtest.replay` re-runs the engine on archived forecasts of past nights into `predictions/replay/`.
 
