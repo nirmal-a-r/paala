@@ -1,10 +1,26 @@
 # Paala (पाला = frost)
 
-At 4 PM, Paala tells a hill farmer in Nainital, in Hindi, whether protecting the field from frost tonight is worth
-what it costs. On most nights it says nothing. WeMakeDevs × AWS Winter Hacks 2026.
+Paala helps potato growers in Nainital decide before dark whether frost protection is worth the cost.
+The prototype compares two example fields 1.4 km apart using hourly forecasts, terrain and the cost of running a pump.
+Built for WeMakeDevs x AWS Winter Hacks 2026.
 
-> This README covers the parts in the repo so far (risk engine, backtest, satellite check). The bot, infra and
-> dashboard sections are added by their owners.
+**[Watch the narrated demo (2 min 57 s)](https://github.com/nirmal-a-r/paala/raw/refs/heads/main/Paala-Demo.mp4)**
+
+## Try the dashboard
+
+Open [dashboard/index.html](dashboard/index.html) locally after downloading or cloning this repository.
+The archived replay works offline. To make one portable file, run `python -m dashboard.pack Paala.html`
+from the repository root and open the resulting file in a browser.
+
+1. Start with the valley on 7 January 2026. Play the night and compare air temperature with the estimated surface temperature.
+2. Change the protection cost from Rs 200 to Rs 1,500. The risk score stays at 51 while the decision changes.
+3. Rotate the terrain, compare water coverage and cold-air pooling, then open a missed event in the winter report.
+4. Try the Hindi alert. Speech depends on device support. The transcript works without a Hindi voice.
+
+The replay uses **AWS Lambda Powertools for Python** locally for structured logging and metrics.
+Terrain Tiles and ESA WorldCover on AWS Open Data supply elevation and land cover.
+Cloud scheduling and automatic message delivery are outside the running dashboard.
+The two landscapes are illustrations. The map uses measured elevation cells and a modelled pooling index.
 
 ## Repository layout
 
@@ -16,7 +32,7 @@ predictions/   saved engine outputs (real prediction for the night of 19 Dec 202
                from archived forecasts, for demos)
 docs/          technical writeup section, 30 s technical video script
 tests/         offline engine tests
-bot/  data/  infra/  dashboard/   (other streams, added by their owners)
+dashboard/     interactive field view, terrain, replay and portable HTML builder
 ```
 
 ## Run the engine
